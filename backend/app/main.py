@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from app import __version__
+from app.api import agent as agent_api
 from app.api import health
 from app.api import learner as learner_api
 from app.config import Settings, get_settings
@@ -72,6 +73,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(health.router)
     app.include_router(learner_api.router)
+    app.include_router(agent_api.router)
 
     if settings.web_dist_dir:
         _mount_spa(app, settings.web_dist_dir)
