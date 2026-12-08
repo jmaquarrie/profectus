@@ -58,9 +58,20 @@ def alembic_config(url: str) -> Config:
 def engine() -> Iterator[Engine]:
     eng = create_engine(TEST_DATABASE_URL)
     with eng.begin() as conn:
-        # Drops every table the app role owns. The pgvector extension is owned by
-        # the superuser that created it (scripts/setup-postgres.sh), so it survives.
-        conn.execute(text("DROP OWNED BY CURRENT_USER CASCADE"))
+        # Drop every table in public (leaving the pgvector extension in place).
+        # Works whether the test role is a plain owner (dev, setup-postgres.sh)
+        # or the bootstrap superuser (CI's Postgres image).
+        conn.execute(
+            text(
+                """
+                DO $$ DECLARE r record; BEGIN
+                  FOR r IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' LOOP
+                    EXECUTE format('DROP TABLE IF EXISTS public.%I CASCADE', r.tablename);
+                  END LOOP;
+                END $$;
+                """
+            )
+        )
     command.upgrade(alembic_config(TEST_DATABASE_URL), "head")
     yield eng
     eng.dispose()
