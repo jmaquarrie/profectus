@@ -16,15 +16,15 @@ Browser ──┤ Nginx Proxy Manager → web (static SPA) + api (FastAPI)      
 ```
 
 - **api** — FastAPI app: learner-facing REST API + agent API (separate router, separate auth).
-- **web** — single-page app (proposed React + Vite + TypeScript) built to static files.
-- **worker** — background job runner (proposed: a simple Postgres-backed queue such as `procrastinate` or `arq` with Redis; confirm). Handles TTS, slide rendering, email sending, nightly housekeeping.
+- **web** — single-page app (React + Vite + TypeScript) built to static files and served by the api process.
+- **worker** — background job runner using `procrastinate` (Postgres-backed, no extra service). Handles TTS, slide rendering, email sending, nightly housekeeping.
 - **Hermes agents** — external; scheduled by Hermes. They read context and submit drafts only via the agent API.
-- **LLM access** — `app/llm/` provider interface with an Anthropic implementation. Live features (Tutor, kickoff chat, Examiner marking) call Claude directly; scheduled pipelines run in Hermes.
+- **LLM access** — all AI goes through Hermes. `app/llm/` has a provider interface whose implementation calls Hermes' OpenAI-compatible API server (`POST /v1/chat/completions`) synchronously at request time for live features (Tutor, kickoff chat, Examiner marking). Scheduled pipelines run as Hermes scheduled tasks against the agent API. The app never calls the Claude API directly.
 
 ## Proposed repo layout
 
 ```
-learnloop/
+profectus/
   CLAUDE.md
   docs/  design/
   backend/
@@ -49,7 +49,8 @@ learnloop/
       components/
   deploy/
     lxc/                 # systemd units, env example, NPM notes
-  docker-compose.dev.yml # local Postgres(+pgvector) for development only
+  scripts/               # dev helpers (native Postgres setup, dev runner)
+  Makefile               # make dev / test / lint
 ```
 
 ## Data model (first cut)

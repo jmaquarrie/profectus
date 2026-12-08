@@ -1,8 +1,8 @@
-# Learnloop — project guide for Claude Code
+# Profectus — project guide for Claude Code
 
-Learnloop is a self-hosted AI tutor. A learner describes what they want to learn in a conversation; the app finds the best curriculum, builds a deep, adaptive programme (novice → expert), coaches them daily, and a team of background agents researches and refreshes material overnight.
+Profectus is a self-hosted AI tutor. A learner describes what they want to learn in a conversation; the app finds the best curriculum, builds a deep, adaptive programme (novice → expert), coaches them daily, and a team of background agents researches and refreshes material overnight.
 
-"Learnloop" is a working name. The owner is Josh (single user to start).
+Always call the project "Profectus" (it replaced the working name "Learnloop"). The owner is Josh (single user to start).
 
 ## Read first
 
@@ -28,19 +28,23 @@ Learnloop is a self-hosted AI tutor. A learner describes what they want to learn
 - Mastery threshold: **fixed 85% per level**.
 - Daily communication: **morning email** summarising progress, next milestones, homework and extra materials.
 - Skill tree / rewards: the app's own engine (not shared with any other project).
-- Hosting: Proxmox LXC on a home mini PC, behind Nginx Proxy Manager (NPM runs outside Docker).
+- Hosting: Proxmox LXC on a home mini PC (Debian), behind Nginx Proxy Manager. **No Docker** anywhere in the dev or deploy path: Postgres, the API and the worker run natively under systemd. The API also serves the built web app.
+- **All AI goes through Hermes.** The app never calls the Claude API directly. Live features (kickoff chat, Tutor, Examiner marking) send requests to Hermes' OpenAI-compatible API server synchronously, at request time (no queueing); scheduled pipelines run as Hermes scheduled tasks that call the agent API. The only LLM provider in `app/llm/` is the Hermes provider (plus a fake for tests).
+- Web search (curriculum discovery, Scout): always via Hermes.
+- Frontend: React + Vite + TypeScript, React Router, plain CSS with the mockups' design tokens.
+- Worker queue: `procrastinate` (Postgres-backed), added when the first job is needed.
+- Embedding dimension: a setting, default 1024.
+- Auth: single user in `users` (argon2 password hash, set via CLI), signed-cookie session; agent tokens stored as SHA-256 hashes, created via CLI, scoped per role.
+- Tooling: ruff, mypy, pytest, GitHub Actions; `make dev` starts api + web locally.
 
 ## Open / to confirm with Josh before building
 
 - How far toward "expert" the tool goes before handing over to formal credentials and real work.
-- Frontend framework (proposed: React + Vite + TypeScript). Confirm before scaffolding if unsure.
-- Whether the live Tutor/Examiner call the Claude API directly from the app, or route via Hermes (proposed: direct API for live, low-latency features; Hermes for scheduled background pipelines).
-- Web search provider for curriculum discovery and the Scout.
 
 ## Working conventions
 
 - Python 3.12, `uv` for dependency management, FastAPI, SQLAlchemy 2.x, Alembic, Pydantic v2, pytest.
-- Postgres 16 with `pgvector`.
+- Postgres 16 with `pgvector` (native install from the PGDG apt repo on Debian).
 - Keep LLM calls behind a provider interface (`app/llm/`), with prompts stored as versioned template files, never inline strings scattered through code.
 - Every table that agents can change has `created_at`, `updated_at`, `version`, `created_by` (user | agent name) and, where relevant, `reason`.
 - Small, focused commits. Write tests for domain logic (scheduling, mastery calculation, target recalibration).

@@ -7,11 +7,11 @@ Build the core learning loop first; add background agents once it feels right; c
 Goal: a running skeleton with the data model, LLM plumbing and app shell in place, with no subject content.
 
 Tasks
-1. Repo scaffold per `ARCHITECTURE.md` (backend, web, deploy, dev compose).
+1. Repo scaffold per `ARCHITECTURE.md` (backend, web, deploy, dev scripts). No Docker.
 2. Backend app factory, settings (model tiers, mastery threshold, generation window size), health endpoint, structured logging.
-3. Postgres + pgvector via `docker-compose.dev.yml`; SQLAlchemy models and Alembic migration for the first-cut data model.
+3. Postgres 16 + pgvector installed natively (script for Debian); SQLAlchemy models and Alembic migration for the first-cut data model.
 4. Single-user auth for the web app (simple session login) and per-agent API tokens with scopes.
-5. `app/llm/` provider interface + Anthropic implementation; prompt templates as files; structured (JSON) outputs validated with Pydantic; token/cost logging.
+5. `app/llm/` provider interface + Hermes implementation (OpenAI-compatible API server, synchronous); prompt templates as files; structured (JSON) outputs validated with Pydantic; token/cost logging.
 6. Asset-type registry table seeded from `docs/ASSET_LIBRARY.md`, with a stub generator/validator interface per type.
 7. Changelog + versioning helpers used by every write path.
 8. Agent API router with stubbed endpoints from the table in `ARCHITECTURE.md` (auth and scopes working; handlers may return 501).
@@ -19,7 +19,7 @@ Tasks
 10. Tooling: ruff, mypy (or pyright), pytest, a GitHub Actions (or local) CI script; `deploy/lxc/` with systemd unit templates and an env example.
 
 Acceptance criteria
-- `docker compose -f docker-compose.dev.yml up` + one command starts api and web locally.
+- With native Postgres running (`scripts/setup-dev-db.sh` once), one command (`make dev`) starts api and web locally.
 - `alembic upgrade head` creates the full schema on an empty DB.
 - `/health` returns OK; an agent token can call a scoped stub endpoint and is refused on an unscoped one.
 - A test calls the LLM provider with a fake transport and validates structured output.

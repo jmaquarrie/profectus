@@ -4,7 +4,7 @@ Copy everything below the line into Claude Code, run from the root of an empty r
 
 ---
 
-You're starting a new project called Learnloop: a self-hosted, subject-agnostic AI tutor. Before writing any code:
+You're starting a new project called Profectus: a self-hosted, subject-agnostic AI tutor. Before writing any code:
 
 1. Read `CLAUDE.md`, then everything in `docs/`, then skim the HTML mockups in `design/`.
 2. Summarise back to me in a few bullet points: what we're building, the non-negotiable principles, and what Phase 0 delivers.

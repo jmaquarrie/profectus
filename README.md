@@ -1,4 +1,4 @@
-# Learnloop: foundation pack for Claude Code
+# Profectus: foundation pack for Claude Code
 
 Everything Claude Code needs to start building the foundation of the self-hosted AI tutor.
 
