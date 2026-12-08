@@ -1,0 +1,40 @@
+import { NavLink, Outlet } from "react-router";
+import { useAuth } from "../auth";
+
+const NAV = [
+  { to: "/", label: "Today", end: true },
+  { to: "/kickoff", label: "New course" },
+  { to: "/class", label: "Lessons" },
+  { to: "/skill-tree", label: "Skill tree" },
+  { to: "/journal", label: "Journal" },
+  { to: "/library", label: "Library" },
+];
+
+export function Layout() {
+  const { user, logout } = useAuth();
+  return (
+    <div className="shell">
+      <aside className="sidebar">
+        <div className="brand">Profectus</div>
+        <nav>
+          {NAV.map((item) => (
+            <NavLink key={item.to} to={item.to} end={item.end} className="nav-link">
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="sidebar-section">Courses</div>
+        <p className="sidebar-empty">No courses yet</p>
+        <div className="sidebar-footer">
+          {user && <span>{user.name}</span>}
+          <button type="button" className="link-button" onClick={() => void logout()}>
+            Sign out
+          </button>
+        </div>
+      </aside>
+      <main className="content">
+        <Outlet />
+      </main>
+    </div>
+  );
+}
