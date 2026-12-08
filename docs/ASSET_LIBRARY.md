@@ -38,7 +38,7 @@ Seed the `asset_types` table from this list. `generated_by_code` = numbers/answe
 | external_web_tool | Interactive web tool | external | |
 | reading_recommendation | Book / journal / article recommendation | external | Tagged by level, minutes, objective |
 | live_data | Live data exercise | real_world | Filings, market/economic data |
-| paper_trading | Paper-trading portfolio | real_world | Reviewed by analyst persona |
+| simulated_practice | Simulated real-world practice | real_world | Risk-free simulation of an ongoing real activity (e.g. a paper-trading portfolio), reviewed by a practitioner persona |
 | own_data_exercise | Own-data exercise | real_world | Only with permission |
 | real_world_challenge | Real-world challenge | real_world | Apply / Prove / Show / Use |
 | anki_export | Anki deck export | around | |
