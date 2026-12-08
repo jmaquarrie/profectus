@@ -11,6 +11,7 @@ from app.llm.deps import Llm
 from app.llm.types import LLMError
 from app.models import Course
 from app.schemas.courses import CourseDetail, CourseSummary, KickoffState, MessageIn
+from app.services import discovery as discovery_service
 from app.services import kickoff as kickoff_service
 from app.services.courses import (
     Stage,
@@ -98,4 +99,17 @@ def kickoff_complete(course_id: uuid.UUID, user: CurrentUser, db: DbSession) -> 
     kickoff = latest_kickoff(db, course.id)
     assert kickoff is not None
     kickoff_service.complete_kickoff(db, course, kickoff)
+    return _detail(db, course)
+
+
+@router.post("/{course_id}/discovery", response_model=CourseDetail)
+def discovery(course_id: uuid.UUID, user: CurrentUser, db: DbSession, llm: Llm) -> CourseDetail:
+    """Research the curriculum (can take minutes; the request waits for Hermes)."""
+    course = get_owned_course(db, user, course_id)
+    require_stage(db, course, Stage.discovery)
+    try:
+        discovery_service.run_discovery(db, llm, course)
+    except LLMError as e:
+        db.rollback()
+        raise ai_unavailable(e) from e
     return _detail(db, course)
