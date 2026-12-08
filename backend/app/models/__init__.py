@@ -1,0 +1,63 @@
+"""All models, imported so Base.metadata is complete (Alembic, tests)."""
+
+from app.models.assets import Asset, AssetType, ExternalMaterial, Homework, MaterialProgress
+from app.models.auth import AgentToken
+from app.models.course import (
+    Activity,
+    ClassVersion,
+    Course,
+    CourseClass,
+    CurriculumSource,
+    KickoffSession,
+    Milestone,
+    Objective,
+    Topic,
+)
+from app.models.engagement import Checkin, EngagementEvent, JournalEntry, WeeklyTarget
+from app.models.learner import LearnerProfile, User
+from app.models.practice import Attempt, GateExam, Item, Mistake, ReviewCard
+from app.models.provenance import (
+    AgentRun,
+    ChangelogEntry,
+    Chunk,
+    Document,
+    LlmCall,
+    ResearchLog,
+    StagingDraft,
+)
+
+__all__ = [
+    "Activity",
+    "AgentRun",
+    "AgentToken",
+    "Asset",
+    "AssetType",
+    "Attempt",
+    "ChangelogEntry",
+    "Checkin",
+    "Chunk",
+    "ClassVersion",
+    "Course",
+    "CourseClass",
+    "CurriculumSource",
+    "Document",
+    "EngagementEvent",
+    "ExternalMaterial",
+    "GateExam",
+    "Homework",
+    "Item",
+    "JournalEntry",
+    "KickoffSession",
+    "LearnerProfile",
+    "LlmCall",
+    "MaterialProgress",
+    "Milestone",
+    "Mistake",
+    "Objective",
+    "ResearchLog",
+    "ReviewCard",
+    "StagingDraft",
+    "Topic",
+    "User",
+    "WeeklyTarget",
+]

@@ -29,3 +29,56 @@ def settings() -> Settings:
 def client(settings: Settings) -> Iterator[TestClient]:
     with TestClient(create_app(settings)) as c:
         yield c
+
+
+# --- Database ----------------------------------------------------------------
+# The schema is built once per test session by running the real Alembic
+# migrations on a freshly reset `public` schema, so every run also proves that
+# `alembic upgrade head` works on an empty database. Tables are truncated
+# between tests (asset_types keeps its seed rows).
+
+from alembic import command  # noqa: E402
+from alembic.config import Config  # noqa: E402
+from sqlalchemy import Engine, create_engine, text  # noqa: E402
+from sqlalchemy.orm import Session  # noqa: E402
+
+from app.db.base import Base  # noqa: E402
+
+KEEP_TABLES = {"asset_types", "alembic_version"}
+
+
+def alembic_config(url: str) -> Config:
+    cfg = Config("alembic.ini")
+    cfg.set_main_option("sqlalchemy.url", url)
+    return cfg
+
+
+@pytest.fixture(scope="session")
+def engine() -> Iterator[Engine]:
+    eng = create_engine(TEST_DATABASE_URL)
+    with eng.begin() as conn:
+        # Drops every table the app role owns. The pgvector extension is owned by
+        # the superuser that created it (scripts/setup-dev-db.sh), so it survives.
+        conn.execute(text("DROP OWNED BY CURRENT_USER CASCADE"))
+    command.upgrade(alembic_config(TEST_DATABASE_URL), "head")
+    yield eng
+    eng.dispose()
+
+
+@pytest.fixture
+def db(engine: Engine) -> Iterator[Session]:
+    with Session(engine, expire_on_commit=False) as session:
+        yield session
+    tables = [t for t in Base.metadata.tables if t not in KEEP_TABLES]
+    with engine.begin() as conn:
+        conn.execute(text(f"TRUNCATE {', '.join(tables)} RESTART IDENTITY CASCADE"))
+
+
+@pytest.fixture
+def db_client(engine: Engine, settings: Settings) -> Iterator[TestClient]:
+    """App client against the migrated test database."""
+    with TestClient(create_app(settings)) as c:
+        yield c
+    tables = [t for t in Base.metadata.tables if t not in KEEP_TABLES]
+    with engine.begin() as conn:
+        conn.execute(text(f"TRUNCATE {', '.join(tables)} RESTART IDENTITY CASCADE"))
