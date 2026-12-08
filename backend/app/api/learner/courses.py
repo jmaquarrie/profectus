@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, HTTPException, Request, status
 from sqlalchemy import select
 
 from app.auth.deps import CurrentUser, DbSession
@@ -10,7 +10,14 @@ from app.domain.kickoff import KickoffCapture, current_step, missing_fields
 from app.llm.deps import Llm
 from app.llm.types import LLMError
 from app.models import Course
-from app.schemas.courses import CourseDetail, CourseSummary, KickoffState, MessageIn
+from app.schemas.courses import (
+    CourseDetail,
+    CourseSummary,
+    DiagnosticAnswers,
+    KickoffState,
+    MessageIn,
+)
+from app.services import diagnostic as diagnostic_service
 from app.services import discovery as discovery_service
 from app.services import kickoff as kickoff_service
 from app.services.courses import (
@@ -18,7 +25,9 @@ from app.services.courses import (
     ai_unavailable,
     course_stage,
     get_owned_course,
+    latest_diagnostic,
     latest_kickoff,
+    latest_topic_map,
     require_stage,
 )
 from app.services.views import course_extras
@@ -112,4 +121,34 @@ def discovery(course_id: uuid.UUID, user: CurrentUser, db: DbSession, llm: Llm) 
     except LLMError as e:
         db.rollback()
         raise ai_unavailable(e) from e
+    return _detail(db, course)
+
+
+@router.post("/{course_id}/diagnostic", response_model=CourseDetail)
+def start_diagnostic(
+    course_id: uuid.UUID, request: Request, user: CurrentUser, db: DbSession, llm: Llm
+) -> CourseDetail:
+    """Generate the starting-level test (or return the one in progress)."""
+    course = get_owned_course(db, user, course_id)
+    require_stage(db, course, Stage.diagnostic)
+    topic_map = latest_topic_map(db, course.id)
+    assert topic_map is not None
+    try:
+        diagnostic_service.get_or_create(db, llm, request.app.state.settings, course, topic_map)
+    except LLMError as e:
+        db.rollback()
+        raise ai_unavailable(e) from e
+    return _detail(db, course)
+
+
+@router.post("/{course_id}/diagnostic/answers", response_model=CourseDetail)
+def answer_diagnostic(
+    course_id: uuid.UUID, body: DiagnosticAnswers, user: CurrentUser, db: DbSession
+) -> CourseDetail:
+    course = get_owned_course(db, user, course_id)
+    require_stage(db, course, Stage.diagnostic)
+    diag = latest_diagnostic(db, course.id)
+    if diag is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Start the diagnostic first")
+    diagnostic_service.submit_answers(db, diag, body.answers)
     return _detail(db, course)

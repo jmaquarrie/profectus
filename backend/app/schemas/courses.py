@@ -35,3 +35,9 @@ class CourseDetail(CourseSummary):
 
 class MessageIn(BaseModel):
     content: str = Field(min_length=1, max_length=8000)
+
+
+class DiagnosticAnswers(BaseModel):
+    """Chosen option index per question id; null means "I don't know"."""
+
+    answers: dict[str, int | None]

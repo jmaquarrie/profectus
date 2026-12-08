@@ -52,6 +52,8 @@ class Settings(BaseSettings):
     mastery_threshold: float = Field(default=0.85, ge=0, le=1)
     generation_window_size: int = Field(default=5, ge=1, description="Classes kept ready ahead")
     embedding_dim: int = 1024
+    diagnostic_topics: int = Field(default=12, ge=1, le=40, description="Topics tested")
+    diagnostic_min_coverage: float = Field(default=0.75, ge=0, le=1)
 
     # LLM via Hermes (OpenAI-compatible API server).
     model_tiers: ModelTiers = ModelTiers()

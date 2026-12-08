@@ -47,7 +47,7 @@ def send_message(
     """One conversation turn. On an LLM failure nothing is saved (the caller maps it)."""
     content = content.strip()
     if not content:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Message is empty")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Message is empty")
     if kickoff.status != KickoffStatus.in_progress:
         raise HTTPException(status.HTTP_409_CONFLICT, "This kickoff is already finished")
 

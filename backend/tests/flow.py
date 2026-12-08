@@ -76,3 +76,40 @@ def discovery_reply(n_topics: int = 12) -> str:
             ]
         }
     )
+
+
+def diagnostic_reply(topic_keys: list[str], *, correct_index: int = 0) -> str:
+    items = []
+    for key in topic_keys:
+        for difficulty in ("basic", "advanced"):
+            items.append(
+                {
+                    "topic_key": key,
+                    "difficulty": difficulty,
+                    "prompt": f"{difficulty} question on {key}?",
+                    "options": ["Right", "Wrong 1", "Wrong 2", "Wrong 3"],
+                    "correct_index": correct_index,
+                    "explanation": "Because.",
+                }
+            )
+    return json.dumps({"items": items})
+
+
+def through_discovery(client: TestClient, fake: FakeProvider) -> tuple[str, list[str]]:
+    cid = complete_kickoff(client, fake)
+    fake.queue(discovery_reply())
+    body = client.post(f"/api/courses/{cid}/discovery").json()
+    return cid, [t["key"] for t in body["topic_map"]["topics"]]
+
+
+def through_diagnostic(client: TestClient, fake: FakeProvider) -> str:
+    cid, keys = through_discovery(client, fake)
+    fake.queue(diagnostic_reply(keys))
+    diag = client.post(f"/api/courses/{cid}/diagnostic").json()["diagnostic"]
+    answers = {
+        it["id"]: it["options"].index("Right") if i % 3 else None
+        for i, it in enumerate(diag["items"])
+    }
+    r = client.post(f"/api/courses/{cid}/diagnostic/answers", json={"answers": answers})
+    assert r.status_code == 200, r.text
+    return cid
