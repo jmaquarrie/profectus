@@ -11,9 +11,11 @@ import structlog
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.sessions import SessionMiddleware
 
 from app import __version__
 from app.api import health
+from app.api import learner as learner_api
 from app.config import Settings, get_settings
 from app.db.session import make_engine, make_session_factory
 from app.logging import configure_logging, get_logger
@@ -23,6 +25,11 @@ log = get_logger(__name__)
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
+    if settings.environment == "prod" and settings.session_secret.get_secret_value() in {
+        "",
+        "dev-only-change-me",
+    }:
+        raise RuntimeError("Set PROFECTUS_SESSION_SECRET in production.")
     configure_logging(settings.log_level, settings.log_json)
 
     app = FastAPI(title="Profectus", version=__version__)
@@ -52,7 +59,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
         return response
 
+    # Signed-cookie session for the single learner. Added after the logging
+    # middleware so it wraps the routes directly.
+    app.add_middleware(
+        SessionMiddleware,
+        secret_key=settings.session_secret.get_secret_value(),
+        session_cookie="profectus_session",
+        max_age=settings.session_max_age_s,
+        same_site="lax",
+        https_only=settings.session_https_only,
+    )
+
     app.include_router(health.router)
+    app.include_router(learner_api.router)
 
     if settings.web_dist_dir:
         _mount_spa(app, settings.web_dist_dir)
