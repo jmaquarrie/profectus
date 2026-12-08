@@ -43,6 +43,7 @@ from sqlalchemy import Engine, create_engine, text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
 from app.db.base import Base  # noqa: E402
+from app.db.session import make_session_factory  # noqa: E402
 
 KEEP_TABLES = {"asset_types", "alembic_version"}
 
@@ -67,7 +68,7 @@ def engine() -> Iterator[Engine]:
 
 @pytest.fixture
 def db(engine: Engine) -> Iterator[Session]:
-    with Session(engine, expire_on_commit=False) as session:
+    with make_session_factory(engine)() as session:  # includes the versioning guard
         yield session
     tables = [t for t in Base.metadata.tables if t not in KEEP_TABLES]
     with engine.begin() as conn:

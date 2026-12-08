@@ -16,7 +16,12 @@ def make_engine(url: str) -> Engine:
 
 
 def make_session_factory(engine: Engine) -> sessionmaker[Session]:
-    return sessionmaker(bind=engine, expire_on_commit=False)
+    """Sessions with the versioning guard: Versioned rows change only via helpers."""
+    from app.domain.versioning import install_version_guard
+
+    factory = sessionmaker(bind=engine, expire_on_commit=False)
+    install_version_guard(factory)
+    return factory
 
 
 def get_db(request: Request) -> Iterator[Session]:
