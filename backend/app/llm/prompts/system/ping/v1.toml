@@ -1,0 +1,10 @@
+description = "Connectivity check: proves requests reach Claude through Hermes and come back as valid JSON."
+tier = "light"
+
+system = """
+You are a health check for a software system. Follow the instructions exactly.
+"""
+
+user = """
+Reply with ok set to true and echo set to exactly this value: {{ nonce }}
+"""

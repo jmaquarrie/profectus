@@ -19,6 +19,7 @@ from app.auth.scopes import ROLE_SCOPES, AgentRole
 from app.auth.service import issue_agent_token, revoke_agent_token, upsert_user
 from app.config import get_settings
 from app.db.session import make_engine, make_session_factory
+from app.logging import configure_logging
 from app.models.auth import AgentToken
 
 
@@ -74,6 +75,30 @@ def cmd_revoke_agent_token(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def cmd_llm_ping(_: argparse.Namespace) -> int:
+    import secrets
+
+    from app.llm.client import DbCallRecorder, build_llm_client
+    from app.llm.schemas import PingReply
+    from app.llm.types import LLMError
+
+    settings = get_settings()
+    factory = make_session_factory(make_engine(settings.database_url))
+    client = build_llm_client(settings, recorder=DbCallRecorder(factory))
+    nonce = secrets.token_hex(4)
+    print(f"Calling Hermes at {settings.hermes_base_url} (provider={settings.hermes_provider}) ...")
+    try:
+        reply = client.structured("system/ping", PingReply, variables={"nonce": nonce}, actor="cli")
+    except LLMError as e:
+        print(f"FAILED: {e}", file=sys.stderr)
+        return 1
+    if not (reply.ok and reply.echo == nonce):
+        print(f"FAILED: unexpected reply {reply!r}", file=sys.stderr)
+        return 1
+    print(f"OK: Hermes answered with valid JSON (model tier light = {settings.model_tiers.light}).")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="profectus")
     sub = p.add_subparsers(dest="command", required=True)
@@ -96,11 +121,16 @@ def build_parser() -> argparse.ArgumentParser:
     r = sub.add_parser("revoke-agent-token")
     r.add_argument("token_id")
     r.set_defaults(func=cmd_revoke_agent_token)
+    sub.add_parser("llm-ping", help="Check the app → Hermes → Claude route").set_defaults(
+        func=cmd_llm_ping
+    )
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    settings = get_settings()
+    configure_logging(settings.log_level, settings.log_json)
     return int(args.func(args))
 
 
