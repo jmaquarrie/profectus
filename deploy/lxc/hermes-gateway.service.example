@@ -1,0 +1,20 @@
+# Template: run Hermes' gateway (which hosts its OpenAI-compatible API server)
+# as a service for a dedicated `hermes` user. Adjust ExecStart to where the
+# Hermes installer put the `hermes` binary for that user (`which hermes`).
+# If your Hermes version ships its own service installer, prefer that.
+[Unit]
+Description=Hermes Agent gateway (API server for Profectus)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hermes
+Group=hermes
+WorkingDirectory=/home/hermes
+ExecStart=/home/hermes/.local/bin/hermes gateway
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

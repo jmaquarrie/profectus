@@ -59,7 +59,7 @@ def engine() -> Iterator[Engine]:
     eng = create_engine(TEST_DATABASE_URL)
     with eng.begin() as conn:
         # Drops every table the app role owns. The pgvector extension is owned by
-        # the superuser that created it (scripts/setup-dev-db.sh), so it survives.
+        # the superuser that created it (scripts/setup-postgres.sh), so it survives.
         conn.execute(text("DROP OWNED BY CURRENT_USER CASCADE"))
     command.upgrade(alembic_config(TEST_DATABASE_URL), "head")
     yield eng

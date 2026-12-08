@@ -1,0 +1,25 @@
+# Template for the background worker (procrastinate). Not used until Phase 2,
+# when the first job (email, TTS, slide rendering) is added. Then copy to
+# /etc/systemd/system/profectus-worker.service and enable it.
+[Unit]
+Description=Profectus background worker
+After=network-online.target postgresql.service profectus-api.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=profectus
+Group=profectus
+WorkingDirectory=/opt/profectus/backend
+EnvironmentFile=/etc/profectus/profectus.env
+ExecStart=/opt/profectus/backend/.venv/bin/profectus worker
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/profectus
+
+[Install]
+WantedBy=multi-user.target

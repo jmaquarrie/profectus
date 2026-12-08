@@ -1,21 +1,44 @@
-# Profectus: foundation pack for Claude Code
+# Profectus
 
-Everything Claude Code needs to start building the foundation of the self-hosted AI tutor.
+A self-hosted, subject-agnostic AI tutor. You describe what you want to learn;
+Profectus builds a deep, adaptive programme (novice → expert), coaches you
+daily, and a team of Hermes agents prepares material overnight.
 
-## How to use
+- Product spec: [`docs/SPEC.md`](docs/SPEC.md) · Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Plan: [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md)
+- Deploying to a Proxmox LXC, routing AI through Hermes: [`deploy/lxc/README.md`](deploy/lxc/README.md)
 
-1. Create an empty git repo and copy these files into its root.
-2. Open Claude Code in that folder.
-3. Paste the prompt from `KICKOFF_PROMPT.md`.
+## Development (Debian, no Docker)
 
-Claude Code will read the docs, confirm the open decisions with you, then build Phase 0.
+Prerequisites: [uv](https://docs.astral.sh/uv/), Node 20+, `make`.
 
-## Contents
+```bash
+sudo scripts/setup-postgres.sh   # once: Postgres 16 + pgvector, dev and test databases
+make install                     # backend (uv) and web (npm) dependencies
+cd backend && echo "a long dev password" | uv run profectus create-user --email you@example.com --name "You" --password-stdin && cd ..
+make dev                         # migrate, then API on :8000 and web on :5173
+```
 
-- `CLAUDE.md`: project guide Claude Code reads automatically (principles, decisions, conventions)
-- `KICKOFF_PROMPT.md`: the first prompt to paste in
-- `docs/SPEC.md`: full product spec
-- `docs/ARCHITECTURE.md`: stack, repo layout, data model, agent API
-- `docs/BUILD_PLAN.md`: phases with Phase 0 acceptance criteria
-- `docs/ASSET_LIBRARY.md`: seed list of learning-asset types
-- `design/`: HTML mockups and PNG screenshots
+Open http://localhost:5173 and sign in. AI features need Hermes running
+(see the deploy guide); check the route with `cd backend && uv run profectus llm-ping`.
+
+| Command | What it does |
+| --- | --- |
+| `make dev` | Migrate, then run API (auto-reload) and Vite dev server together |
+| `make test` | Backend tests (uses the `profectus_test` database) |
+| `make lint` / `make typecheck` | ruff; mypy + `tsc` |
+| `make ci` | Everything CI runs |
+| `make migrate` | `alembic upgrade head` |
+
+Settings come from `PROFECTUS_*` environment variables or `backend/.env`
+(see `backend/app/config.py` and `deploy/lxc/profectus.env.example`).
+
+## Layout
+
+```
+backend/   FastAPI app (app/), Alembic migrations, tests
+web/       React + Vite + TypeScript SPA
+deploy/    LXC install script, systemd units, Hermes + Nginx Proxy Manager notes
+scripts/   Postgres setup, dev runner
+docs/      Spec, architecture, build plan, asset library
+design/    Static HTML mockups (reference only)
+```

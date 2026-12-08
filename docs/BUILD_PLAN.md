@@ -19,7 +19,7 @@ Tasks
 10. Tooling: ruff, mypy (or pyright), pytest, a GitHub Actions (or local) CI script; `deploy/lxc/` with systemd unit templates and an env example.
 
 Acceptance criteria
-- With native Postgres running (`scripts/setup-dev-db.sh` once), one command (`make dev`) starts api and web locally.
+- With native Postgres running (`scripts/setup-postgres.sh` once), one command (`make dev`) starts api and web locally.
 - `alembic upgrade head` creates the full schema on an empty DB.
 - `/health` returns OK; an agent token can call a scoped stub endpoint and is refused on an unscoped one.
 - A test calls the LLM provider with a fake transport and validates structured output.

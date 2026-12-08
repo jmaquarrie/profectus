@@ -19,7 +19,7 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    # pgvector is normally created by a superuser in scripts/setup-dev-db.sh or the
+    # pgvector is normally created by a superuser in scripts/setup-postgres.sh or the
     # LXC install script; this is a no-op when it already exists.
     op.execute("CREATE EXTENSION IF NOT EXISTS vector")
     # NB: chunks.embedding is fixed at 1024 dims here. Changing

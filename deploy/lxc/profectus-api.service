@@ -1,0 +1,30 @@
+[Unit]
+Description=Profectus API and web app
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=profectus
+Group=profectus
+WorkingDirectory=/opt/profectus/backend
+EnvironmentFile=/etc/profectus/profectus.env
+ExecStartPre=/opt/profectus/backend/.venv/bin/alembic upgrade head
+ExecStart=/opt/profectus/backend/.venv/bin/uvicorn app.main:create_app --factory \
+    --host 0.0.0.0 --port 8000 --proxy-headers --no-server-header
+Restart=on-failure
+RestartSec=5
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/profectus
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

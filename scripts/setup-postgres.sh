@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # One-off: install Postgres 16 + pgvector natively on Debian (12 or 13) from the
 # official PGDG apt repository, and create the profectus role and databases.
-# Run as root (or with sudo). Safe to re-run.
+# Used for both development and the LXC install. Run as root. Safe to re-run.
+# Env: PROFECTUS_DB_PASSWORD (default "profectus": dev only!), PROFECTUS_DATABASES.
 set -euo pipefail
 
 DB_USER="${PROFECTUS_DB_USER:-profectus}"

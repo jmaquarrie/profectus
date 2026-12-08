@@ -1,5 +1,5 @@
 # Profectus developer commands. Requires: uv, Node 20+, Postgres 16 + pgvector
-# running natively (run scripts/setup-dev-db.sh once on Debian).
+# running natively (run scripts/setup-postgres.sh once on Debian).
 
 .PHONY: install dev api web migrate test lint typecheck ci build
 

@@ -1,1 +1,149 @@
-# Hermes scheduled-pipeline, systemd and Nginx Proxy Manager notes live here (see task 10).
+# Deploying Profectus on a Proxmox LXC (Debian, no Docker)
+
+Profectus runs natively in one Debian 12/13 LXC:
+
+```
+Browser ─▶ Nginx Proxy Manager ─▶ LXC :8000  profectus-api (FastAPI + built web app)
+                                     │
+                                     ├─ Postgres 16 + pgvector (local)
+                                     └─ Hermes gateway :8642 (127.0.0.1 only) ─▶ Claude
+```
+
+All AI goes through Hermes. The app never calls the Claude API itself.
+
+## 1. Install the app
+
+```bash
+apt-get update && apt-get install -y git
+git clone https://github.com/jmaquarrie/profectus.git /opt/profectus
+/opt/profectus/deploy/lxc/install.sh
+```
+
+`install.sh` is idempotent: it installs Postgres 16 + pgvector (PGDG apt repo),
+uv, Node 22 (only to build the web app), creates the `profectus` system user,
+writes `/etc/profectus/profectus.env` with a random database password and
+session secret, builds everything, runs migrations and starts
+`profectus-api.service`.
+
+Create your account:
+
+```bash
+sudo -u profectus bash -c 'set -a; . /etc/profectus/profectus.env; cd /opt/profectus/backend && .venv/bin/profectus create-user --email you@example.com --name "Your Name"'
+```
+
+To update later: `git -C /opt/profectus pull && /opt/profectus/deploy/lxc/install.sh`.
+
+## 2. Route AI through Hermes
+
+Every AI feature (kickoff chat, Tutor, Examiner marking, and later the nightly
+agents) uses Hermes Agent connected to Claude. Live features call Hermes'
+OpenAI-compatible API server **synchronously, the moment the learner needs
+the answer**: nothing is queued or batched. Each request names the Claude
+model for its tier (light/mid/strong, from `profectus.env`) and the Hermes
+provider, so Hermes uses exactly that model.
+
+Commands below follow the Hermes Agent docs at the time of writing
+(github.com/NousResearch/hermes-agent, `website/docs/user-guide/features/api-server.md`).
+Check them against your Hermes version.
+
+**a. Install Hermes for a dedicated user** (same LXC, so it stays on loopback):
+
+```bash
+useradd --create-home --shell /bin/bash hermes
+sudo -iu hermes
+curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+source ~/.bashrc
+hermes setup          # choose Anthropic / Claude and enter your Anthropic credentials
+hermes model          # confirm the provider slug for Claude (usually "anthropic")
+```
+
+**b. Enable the API server.** Add to `/home/hermes/.hermes/.env`:
+
+```bash
+API_SERVER_ENABLED=true
+API_SERVER_KEY=<long random string, e.g. from: openssl rand -hex 32>
+```
+
+It listens on `127.0.0.1:8642` by default. Keep it there; nothing outside the
+LXC needs it.
+
+**c. Run Hermes as a service.** As root, adapt and install the template:
+
+```bash
+cp /opt/profectus/deploy/lxc/hermes-gateway.service.example /etc/systemd/system/hermes-gateway.service
+# edit ExecStart if `sudo -iu hermes which hermes` shows a different path
+systemctl daemon-reload && systemctl enable --now hermes-gateway
+curl -s http://127.0.0.1:8642/health
+```
+
+**d. Point Profectus at Hermes.** In `/etc/profectus/profectus.env`:
+
+```bash
+PROFECTUS_HERMES_BASE_URL=http://127.0.0.1:8642/v1
+PROFECTUS_HERMES_API_KEY=<the same API_SERVER_KEY>
+PROFECTUS_HERMES_PROVIDER=anthropic      # the slug from `hermes model`
+```
+
+Then restart and run the end-to-end check, which sends one light-tier request
+and validates the JSON reply:
+
+```bash
+systemctl restart profectus-api
+sudo -u profectus bash -c 'set -a; . /etc/profectus/profectus.env; cd /opt/profectus/backend && .venv/bin/profectus llm-ping'
+# OK: Hermes answered with valid JSON (model tier light = claude-haiku-5-5).
+```
+
+Every call (from the app or `llm-ping`) is logged to the `llm_calls` table
+with tokens, latency and outcome.
+
+Troubleshooting:
+- `Connection refused`: the gateway isn't running or `API_SERVER_ENABLED` isn't set.
+- `HTTP 401`: the two keys differ.
+- Wrong model used: Hermes honours a per-request model only when a provider is
+  named. Profectus always sends one, so check `PROFECTUS_HERMES_PROVIDER`
+  matches `hermes model`.
+- `HTTP 429`: Hermes' `max_concurrent_runs` (default 10) was hit.
+
+**Security.** The Hermes API server runs a full agent, with whatever tools that
+Hermes profile has enabled (possibly including a terminal). Learner text is
+sent to it. Keep it on `127.0.0.1` with a strong key, and use `hermes tools`
+to disable tools the Profectus profile doesn't need (live features need none).
+
+### Scheduled agent pipelines (Phase 5)
+
+The nightly agents (Scout, Author, Auditor, Coach, ...) are Hermes scheduled
+tasks. They talk to Profectus only through the agent API, one token per agent:
+
+```bash
+sudo -u profectus bash -c 'set -a; . /etc/profectus/profectus.env; cd /opt/profectus/backend && .venv/bin/profectus create-agent-token --agent scout'
+```
+
+Give each agent its token (for example in the Hermes user's `.env`), and have it
+call `http://127.0.0.1:8000/agent/...` with `Authorization: Bearer <token>`.
+`GET /agent/whoami` confirms a token and lists its scopes. List or revoke tokens
+with `profectus list-agent-tokens` and `profectus revoke-agent-token <id>`.
+
+## 3. Nginx Proxy Manager
+
+NPM runs outside this LXC. Add a Proxy Host:
+
+- Forward to `http://<lxc-ip>:8000`; enable Websockets support (needed later for the live tutor).
+- SSL tab: request a Let's Encrypt certificate, force SSL.
+- Advanced tab: keep the agent API off the internet (agents run on the LXC itself):
+
+  ```nginx
+  location /agent/ { deny all; }
+  ```
+
+Then in `/etc/profectus/profectus.env` set `FORWARDED_ALLOW_IPS=<npm-ip>` and
+keep `PROFECTUS_SESSION_HTTPS_ONLY=true`, and restart `profectus-api`.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `install.sh` | Install/update on Debian (idempotent) |
+| `profectus.env.example` | All settings, copied to `/etc/profectus/profectus.env` |
+| `profectus-api.service` | API + web app (runs migrations on start) |
+| `profectus-worker.service.example` | Background worker, from Phase 2 |
+| `hermes-gateway.service.example` | Hermes gateway as a service |
