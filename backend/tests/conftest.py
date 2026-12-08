@@ -116,3 +116,16 @@ def app_client(engine: Engine, settings: Settings, fake_llm: FakeProvider) -> It
     tables = [t for t in Base.metadata.tables if t not in KEEP_TABLES]
     with engine.begin() as conn:
         conn.execute(text(f"TRUNCATE {', '.join(tables)} RESTART IDENTITY CASCADE"))
+
+
+@pytest.fixture
+def learner(app_client: TestClient, db: Session) -> TestClient:
+    """`app_client`, signed in as a freshly created learner."""
+    from app.auth.service import upsert_user
+
+    upsert_user(db, email="learner@example.org", name="Learner", password="a long password")
+    r = app_client.post(
+        "/api/auth/login", json={"email": "learner@example.org", "password": "a long password"}
+    )
+    assert r.status_code == 200
+    return app_client
