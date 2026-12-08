@@ -1,0 +1,70 @@
+"""Application settings, loaded from environment variables (prefix PROFECTUS_).
+
+Everything tunable lives here (model tiers, thresholds, window sizes), never in
+code. In production the systemd unit loads them from /etc/profectus/profectus.env.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class ModelTiers(BaseModel):
+    """Claude model per tier. Requests reach Claude only via Hermes."""
+
+    light: str = "claude-haiku-5-5"
+    mid: str = "claude-sonnet-5-5"
+    strong: str = "claude-opus-5-5"
+
+
+class ModelPrice(BaseModel):
+    """USD per million tokens, used to estimate cost in the LLM call log."""
+
+    input_per_mtok: float
+    output_per_mtok: float
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="PROFECTUS_",
+        env_file=".env",
+        env_nested_delimiter="__",
+        extra="ignore",
+    )
+
+    environment: Literal["dev", "test", "prod"] = "dev"
+    log_level: str = "INFO"
+    log_json: bool = False
+
+    database_url: str = "postgresql+psycopg://profectus:profectus@127.0.0.1:5432/profectus"
+
+    # Web session (single-user login).
+    session_secret: SecretStr = SecretStr("dev-only-change-me")
+    session_max_age_s: int = 60 * 60 * 24 * 30
+    session_https_only: bool = False
+
+    # Learning engine.
+    mastery_threshold: float = Field(default=0.85, ge=0, le=1)
+    generation_window_size: int = Field(default=5, ge=1, description="Classes kept ready ahead")
+    embedding_dim: int = 1024
+
+    # LLM via Hermes (OpenAI-compatible API server).
+    model_tiers: ModelTiers = ModelTiers()
+    hermes_base_url: str = "http://127.0.0.1:8642/v1"
+    hermes_api_key: SecretStr = SecretStr("")
+    hermes_provider: str = "anthropic"
+    hermes_timeout_s: float = 180.0
+    llm_prices: dict[str, ModelPrice] = Field(default_factory=dict)
+
+    # Built SPA served by the API in production (web/dist). Unset in dev.
+    web_dist_dir: Path | None = None
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
