@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spreadsheet exercise</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F6F2}
+a{color:#0F5F59}a:hover{color:#0A4743}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif}
+</style>
+</head>
+<body>
+<div style="font-family: Inter, sans-serif; color: #16181D; background: #F6F6F2; min-height: 100vh; box-sizing: border-box; padding: 28px 40px; display: flex; flex-direction: column; gap: 20px">
+  <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+    <div>
+      <div style="font-size: 13px; color: #5B5D57"><a href="01-today.html">Today</a> · Practice · Cash flow statement</div>
+      <h1 style="margin: 4px 0 0; font-size: 26px; font-weight: 600">Build cash from operations (indirect method)</h1>
+    </div>
+    <div style="display: flex; gap: 8px; font-size: 13px; flex-wrap: wrap">
+      <span style="padding: 6px 12px; border-radius: 99px; background: #E6F2F0; color: #0A4743">4 of 5 correct</span>
+      <span style="padding: 6px 12px; border-radius: 99px; background: #ECECE6; color: #3D3F3A">Numbers checked by code</span>
+    </div>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <section aria-label="Worksheet" style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E3DC; border-radius: 14px; overflow: hidden">
+      <div style="overflow-x: auto">
+        <table style="width: 100%; border-collapse: collapse; font-size: 15px; min-width: 560px">
+          <thead>
+            <tr style="background: #F0F0EA; text-align: left; font-size: 13px; color: #5B5D57">
+              <th style="padding: 12px 16px; width: 44px; font-weight: 500">#</th>
+              <th style="padding: 12px 16px; font-weight: 500">Line item</th>
+              <th style="padding: 12px 16px; font-weight: 500; text-align: right; width: 180px">Your answer (£)</th>
+              <th style="padding: 12px 16px; font-weight: 500; width: 110px">Check</th>
+            </tr>
+          </thead>
+          <tbody style="font-family: 'JetBrains Mono', monospace">
+            <tr style="border-top: 1px solid #ECECE6"><td style="padding: 10px 16px; color: #9C9D97">1</td><td style="padding: 10px 16px; font-family: Inter, sans-serif">Net income</td><td style="padding: 10px 16px; text-align: right">120,000</td><td style="padding: 10px 16px; font-family: Inter, sans-serif; font-size: 13px; color: #5B5D57">Given</td></tr>
+            <tr style="border-top: 1px solid #ECECE6"><td style="padding: 10px 16px; color: #9C9D97">2</td><td style="padding: 10px 16px; font-family: Inter, sans-serif">Add back depreciation</td><td style="padding: 6px 16px; text-align: right"><input aria-label="Depreciation" value="30,000" style="width: 130px; font: inherit; text-align: right; padding: 8px 10px; border: 2px solid #0F766E; border-radius: 8px; background: #E6F2F0"></td><td style="padding: 10px 16px; font-family: Inter, sans-serif; font-size: 13px; color: #0A4743; font-weight: 600">Correct</td></tr>
+            <tr style="border-top: 1px solid #ECECE6; background: #FFF8F0"><td style="padding: 10px 16px; color: #9C9D97">3</td><td style="padding: 10px 16px; font-family: Inter, sans-serif">Change in trade receivables</td><td style="padding: 6px 16px; text-align: right"><input aria-label="Change in receivables" value="15,000" style="width: 130px; font: inherit; text-align: right; padding: 8px 10px; border: 2px solid #B45309; border-radius: 8px; background: #FBF1E6"></td><td style="padding: 10px 16px; font-family: Inter, sans-serif; font-size: 13px; color: #8A3F06; font-weight: 600">Check sign</td></tr>
+            <tr style="border-top: 1px solid #ECECE6"><td style="padding: 10px 16px; color: #9C9D97">4</td><td style="padding: 10px 16px; font-family: Inter, sans-serif">Change in inventory</td><td style="padding: 6px 16px; text-align: right"><input aria-label="Change in inventory" value="(10,000)" style="width: 130px; font: inherit; text-align: right; padding: 8px 10px; border: 2px solid #0F766E; border-radius: 8px; background: #E6F2F0"></td><td style="padding: 10px 16px; font-family: Inter, sans-serif; font-size: 13px; color: #0A4743; font-weight: 600">Correct</td></tr>
+            <tr style="border-top: 1px solid #ECECE6"><td style="padding: 10px 16px; color: #9C9D97">5</td><td style="padding: 10px 16px; font-family: Inter, sans-serif">Change in trade payables</td><td style="padding: 6px 16px; text-align: right"><input aria-label="Change in payables" value="8,000" style="width: 130px; font: inherit; text-align: right; padding: 8px 10px; border: 2px solid #0F766E; border-radius: 8px; background: #E6F2F0"></td><td style="padding: 10px 16px; font-family: Inter, sans-serif; font-size: 13px; color: #0A4743; font-weight: 600">Correct</td></tr>
+            <tr style="border-top: 2px solid #16181D; font-weight: 500"><td style="padding: 12px 16px; color: #9C9D97">6</td><td style="padding: 12px 16px; font-family: Inter, sans-serif; font-weight: 600">Cash from operations</td><td style="padding: 6px 16px; text-align: right"><input aria-label="Cash from operations" value="163,000" style="width: 130px; font: inherit; font-weight: 600; text-align: right; padding: 8px 10px; border: 2px solid #B45309; border-radius: 8px; background: #FBF1E6"></td><td style="padding: 12px 16px; font-family: Inter, sans-serif; font-size: 13px; color: #8A3F06; font-weight: 600">Follows row 3</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="padding: 16px 20px; border-top: 1px solid #ECECE6; display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+        <button type="button" style="font: inherit; font-weight: 600; font-size: 14px; min-height: 44px; padding: 0 18px; border-radius: 10px; border: none; background: #0F766E; color: #FFFFFF">Check answers</button>
+        <button type="button" style="font: inherit; font-size: 14px; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #C9CAC4; background: #FFFFFF; color: #16181D">Ask the tutor for a hint</button>
+        <button type="button" style="font: inherit; font-size: 14px; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #C9CAC4; background: #FFFFFF; color: #16181D">Download as .xlsx</button>
+      </div>
+    </section>
+
+    <aside style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px">
+      <section style="background: #FFFFFF; border: 1px solid #E3E3DC; border-radius: 14px; padding: 20px">
+        <h2 style="margin: 0 0 12px; font-size: 16px; font-weight: 600">Balance sheet extract</h2>
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px">
+          <thead><tr style="color: #5B5D57; font-size: 12px; text-align: right"><th style="text-align: left; font-weight: 500; padding: 4px 0">£</th><th style="font-weight: 500; padding: 4px 0">2025</th><th style="font-weight: 500; padding: 4px 0">2026</th></tr></thead>
+          <tbody style="font-family: 'JetBrains Mono', monospace; text-align: right">
+            <tr><td style="text-align: left; font-family: Inter, sans-serif; padding: 6px 0">Receivables</td><td>40,000</td><td>55,000</td></tr>
+            <tr><td style="text-align: left; font-family: Inter, sans-serif; padding: 6px 0">Inventory</td><td>25,000</td><td>35,000</td></tr>
+            <tr><td style="text-align: left; font-family: Inter, sans-serif; padding: 6px 0">Payables</td><td>18,000</td><td>26,000</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section style="background: #FBF1E6; border-radius: 14px; padding: 20px; font-size: 14px; line-height: 1.5; color: #3B1C02">
+        <h2 style="margin: 0 0 8px; font-size: 16px; font-weight: 600">Feedback on row 3</h2>
+        Receivables went up by £15,000, so customers owe you more cash that you haven't collected yet. An increase in a current asset uses cash: it should be (15,000).
+      </section>
+      <section style="background: #FFFFFF; border: 1px solid #E3E3DC; border-radius: 14px; padding: 20px; font-size: 14px; line-height: 1.5">
+        <h2 style="margin: 0 0 8px; font-size: 16px; font-weight: 600">Logged to your profile</h2>
+        Sign errors on working capital: 2nd time this week. Added to tomorrow's review and the mistakes journal.
+      </section>
+    </aside>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Branching case study</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F6F2}
+a{color:#0F5F59}a:hover{color:#0A4743}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif}
+</style>
+</head>
+<body>
+<div style="font-family: Inter, sans-serif; color: #16181D; background: #F6F6F2; min-height: 100vh; box-sizing: border-box; padding: 28px 40px; display: flex; flex-direction: column; gap: 20px">
+  <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+    <div>
+      <div style="font-size: 13px; color: #5B5D57"><a href="01-today.html">Today</a> · Case study · Working capital</div>
+      <h1 style="margin: 4px 0 0; font-size: 26px; font-weight: 600">You're the new finance lead at Harbour Coffee</h1>
+    </div>
+    <ol aria-label="Case progress" style="display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; flex-wrap: wrap">
+      <li style="padding: 6px 12px; border-radius: 99px; background: #0F766E; color: #FFFFFF">Month 1</li>
+      <li style="padding: 6px 12px; border-radius: 99px; background: #E6F2F0; color: #0A4743; font-weight: 600">Month 2</li>
+      <li style="padding: 6px 12px; border-radius: 99px; background: #ECECE6; color: #5B5D57">Month 3</li>
+      <li style="padding: 6px 12px; border-radius: 99px; background: #ECECE6; color: #5B5D57">Debrief</li>
+    </ol>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <section style="background: #FFFFFF; border: 1px solid #E3E3DC; border-radius: 14px; padding: 24px; font-size: 15px; line-height: 1.6">
+        <div style="font-size: 12px; color: #5B5D57; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px">Last month you chose: chase overdue invoices</div>
+        <p style="margin: 0 0 12px">It worked: £18,000 of overdue cash came in. But your biggest café client, which buys 30% of your beans, is unhappy about the reminders.</p>
+        <p style="margin: 0">Now a supplier offers a 4% discount if you pay for a bulk order of beans upfront. You have 7 weeks of cash in the bank. <strong style="font-weight: 600">What do you do?</strong></p>
+      </section>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px">
+        <button type="button" style="font: inherit; text-align: left; padding: 18px; min-height: 120px; border-radius: 12px; border: 1px solid #D6D6CF; background: #FFFFFF; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-weight: 600; font-size: 15px">A · Take the discount</span>
+          <span style="font-size: 14px; color: #5B5D57; line-height: 1.45">Pay upfront, save 4%, tie up 3 weeks of cash in stock.</span>
+        </button>
+        <button type="button" style="font: inherit; text-align: left; padding: 18px; min-height: 120px; border-radius: 12px; border: 2px solid #0F766E; background: #E6F2F0; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-weight: 600; font-size: 15px">B · Negotiate terms</span>
+          <span style="font-size: 14px; color: #3D3F3A; line-height: 1.45">Ask for a 2% discount on 30-day terms instead.</span>
+        </button>
+        <button type="button" style="font: inherit; text-align: left; padding: 18px; min-height: 120px; border-radius: 12px; border: 1px solid #D6D6CF; background: #FFFFFF; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-weight: 600; font-size: 15px">C · Decline</span>
+          <span style="font-size: 14px; color: #5B5D57; line-height: 1.45">Keep the cash buffer and buy as normal.</span>
+        </button>
+      </div>
+
+      <section style="background: #FFFFFF; border: 1px solid #E3E3DC; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <label for="why" style="font-size: 15px; font-weight: 600">Justify your choice in a sentence or two</label>
+        <textarea id="why" rows="3" style="font: inherit; font-size: 14px; padding: 12px; border: 1px solid #D6D6CF; border-radius: 10px; resize: vertical">Keeps the cash runway while still getting a saving. If they refuse, we lose nothing.</textarea>
+        <button type="button" style="align-self: flex-start; font: inherit; font-weight: 600; font-size: 14px; min-height: 44px; padding: 0 18px; border-radius: 10px; border: none; background: #0F766E; color: #FFFFFF">Lock in and see month 3</button>
+      </section>
+    </div>
+
+    <aside style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px">
+      <section style="background: #16181D; color: #FFFFFF; border-radius: 14px; padding: 20px">
+        <h2 style="margin: 0 0 14px; font-size: 16px; font-weight: 600">Company dashboard</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+          <div><div style="font-size: 12px; color: #9C9D97">Cash</div><div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">£41k</div></div>
+          <div><div style="font-size: 12px; color: #9C9D97">Runway</div><div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">7 weeks</div></div>
+          <div><div style="font-size: 12px; color: #9C9D97">Debtor days</div><div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">38 <span style="font-size: 13px; color: #7FD1C7">↓ 9</span></div></div>
+          <div><div style="font-size: 12px; color: #9C9D97">Client mood</div><div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; color: #F3B77A">Strained</div></div>
+        </div>
+      </section>
+      <section style="background: #FFFFFF; border: 1px solid #E3E3DC; border-radius: 14px; padding: 20px; font-size: 14px; line-height: 1.5">
+        <h2 style="margin: 0 0 8px; font-size: 16px; font-weight: 600">Concepts in play</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <span style="padding: 5px 10px; border-radius: 99px; background: #F0F0EA">Cash conversion cycle</span>
+          <span style="padding: 5px 10px; border-radius: 99px; background: #F0F0EA">Early-payment discounts</span>
+          <span style="padding: 5px 10px; border-radius: 99px; background: #F0F0EA">Customer concentration</span>
+        </div>
+      </section>
+      <section style="background: #FBF1E6; border-radius: 14px; padding: 20px; font-size: 14px; line-height: 1.5; color: #3B1C02">
+        <h2 style="margin: 0 0 8px; font-size: 16px; font-weight: 600">At the debrief</h2>
+        The sceptical CFO persona reviews every decision you made and the trade-offs you missed.
+      </section>
+    </aside>
+  </div>
+</div>
+</body>
+</html>

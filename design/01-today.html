@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F6F2}
+a{color:#0F5F59}a:hover{color:#0A4743}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif}
+</style>
+</head>
+<body>
+<div style="font-family: Inter, sans-serif; color: #16181D; background: #F6F6F2; min-height: 100vh; display: flex; flex-wrap: wrap">
+  <nav aria-label="Main" style="flex: 1 1 220px; max-width: 260px; background: #16181D; color: #E8E8E3; padding: 28px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px">
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; margin-bottom: 24px; color: #FFFFFF">Learnloop</div>
+    <a href="01-today.html" style="padding: 12px 14px; border-radius: 8px; background: #2A2D35; color: #FFFFFF; text-decoration: none; font-weight: 500">Today</a>
+    <a href="02-kickoff.html" style="padding: 12px 14px; border-radius: 8px; color: #C9CAC4; text-decoration: none">New course</a>
+    <a href="03-class-and-tutor.html" style="padding: 12px 14px; border-radius: 8px; color: #C9CAC4; text-decoration: none">Lessons</a>
+    <a href="04-skill-tree.html" style="padding: 12px 14px; border-radius: 8px; color: #C9CAC4; text-decoration: none">Skill tree</a>
+    <a href="#journal" style="padding: 12px 14px; border-radius: 8px; color: #C9CAC4; text-decoration: none">Journal</a>
+    <a href="05-library.html" style="padding: 12px 14px; border-radius: 8px; color: #C9CAC4; text-decoration: none">Library</a>
+    <div style="margin-top: 32px; font-size: 12px; color: #9C9D97; text-transform: uppercase; letter-spacing: .08em">Courses</div>
+    <div style="padding: 10px 14px; font-size: 14px; color: #FFFFFF">Corporate finance</div>
+    <div style="padding: 10px 14px; font-size: 14px; color: #C9CAC4">Accounting basics</div>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 36px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+      <div>
+        <div style="font-size: 14px; color: #5B5D57">Tuesday 8 December · Corporate finance</div>
+        <h1 style="margin: 6px 0 0; font-size: 34px; font-weight: 600">Good evening, Josh</h1>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+        <a href="03-class-and-tutor.html" style="background: #0F766E; color: #FFFFFF; padding: 12px 20px; border-radius: 10px; text-decoration: none; font-weight: 600">Start today's session · 30 min</a>
+      </div>
+    </header>
+
+    <section style="background: #FFFFFF; border: 1px solid #E3E3DC; border-radius: 14px; padding: 24px; display: flex; flex-wrap: wrap; gap: 28px; align-items: center">
+      <div style="flex: 2 1 340px">
+        <div style="font-size: 13px; color: #5B5D57; text-transform: uppercase; letter-spacing: .06em">Milestone 1 of 4</div>
+        <h2 style="margin: 6px 0 12px; font-size: 22px; font-weight: 600">Novice → Beginner</h2>
+        <div style="height: 10px; background: #ECECE6; border-radius: 99px; overflow: hidden"><div style="width: 62%; height: 100%; background: #0F766E"></div></div>
+        <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; color: #5B5D57"><span>62% mastery</span><span>Gate exam unlocks at 85%</span></div>
+      </div>
+      <div style="flex: 1 1 160px; display: flex; flex-direction: column; gap: 4px">
+        <div style="font-size: 13px; color: #5B5D57">Forecast at current pace</div>
+        <div style="font-size: 22px; font-weight: 600; font-family: 'Space Grotesk', sans-serif">Gate by 9 Jan</div>
+        <div style="font-size: 13px; color: #5B5D57">Capstone: three-statement model of a real company</div>
+      </div>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px">
+      <section style="background: #FFFFFF; border: 1px solid #E3E3DC; border-radius: 14px; padding: 24px">
+        <h2 style="margin: 0 0 16px; font-size: 18px; font-weight: 600">Today's plan</h2>
+        <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px">
+          <li style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; background: #F6F6F2; border-radius: 10px"><span><strong style="font-weight: 600">Review</strong> · 14 cards incl. 3 past mistakes</span><span style="color: #5B5D57; white-space: nowrap">8 min</span></li>
+          <li style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; background: #E6F2F0; border-radius: 10px"><span><strong style="font-weight: 600">Lesson</strong> · Accruals vs cash</span><span style="color: #5B5D57; white-space: nowrap">15 min</span></li>
+          <li style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; background: #F6F6F2; border-radius: 10px"><span><strong style="font-weight: 600">Teach-back</strong> · explain deferred revenue</span><span style="color: #5B5D57; white-space: nowrap">5 min</span></li>
+          <li style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; background: #FBF1E6; border-radius: 10px"><span><strong style="font-weight: 600">Investigation</strong> · Tesco's working capital cycle</span><span style="color: #5B5D57; white-space: nowrap">Homework</span></li>
+        </ol>
+        <div style="margin-top: 16px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px dashed #C9CAC4; border-radius: 10px; font-size: 14px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><rect x="3" y="16" width="4" height="6" rx="1"/><rect x="17" y="16" width="4" height="6" rx="1"/></svg>
+          <span>Commute audio ready: <strong style="font-weight: 600">Matching principle, recapped</strong> · 10 min</span>
+        </div>
+      </section>
+
+      <section style="background: #FFFFFF; border: 1px solid #E3E3DC; border-radius: 14px; padding: 24px">
+        <h2 style="margin: 0 0 16px; font-size: 18px; font-weight: 600">This week's target</h2>
+        <div style="display: flex; flex-direction: column; gap: 14px; font-size: 14px">
+          <div><div style="display: flex; justify-content: space-between"><span>Sessions (4 × 30 min)</span><span>2 / 4</span></div><div style="height: 8px; background: #ECECE6; border-radius: 99px; margin-top: 6px"><div style="width: 50%; height: 100%; background: #0F766E; border-radius: 99px"></div></div></div>
+          <div><div style="display: flex; justify-content: space-between"><span>Commute audio</span><span>3 / 5</span></div><div style="height: 8px; background: #ECECE6; border-radius: 99px; margin-top: 6px"><div style="width: 60%; height: 100%; background: #0F766E; border-radius: 99px"></div></div></div>
+          <div><div style="display: flex; justify-content: space-between"><span>Recommended material</span><span>0 / 1</span></div><div style="height: 8px; background: #ECECE6; border-radius: 99px; margin-top: 6px"><div style="width: 4%; height: 100%; background: #B45309; border-radius: 99px"></div></div></div>
+        </div>
+        <div style="margin-top: 18px; padding: 12px 14px; background: #F6F6F2; border-radius: 10px; font-size: 14px; color: #3D3F3A">Busy week coming? <a href="#">Adjust next week's target</a></div>
+        <div style="margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap">
+          <span style="padding: 6px 12px; border-radius: 99px; background: #FBF1E6; color: #8A3F06; font-size: 13px">Weak spot: deferred revenue</span>
+          <span style="padding: 6px 12px; border-radius: 99px; background: #E6F2F0; color: #0A4743; font-size: 13px">Strong: income statement</span>
+        </div>
+      </section>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px">
+      <section style="background: #FFFFFF; border: 1px solid #E3E3DC; border-radius: 14px; padding: 24px">
+        <h2 style="margin: 0 0 4px; font-size: 18px; font-weight: 600">Prepared overnight</h2>
+        <div style="font-size: 13px; color: #5B5D57; margin-bottom: 14px">By your agents · checked by Auditor</div>
+        <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.45">
+          <li style="padding-bottom: 12px; border-bottom: 1px solid #ECECE6">Added 3 practice problems on deferred revenue, because you missed 2 yesterday. <a href="#">Undo</a></li>
+          <li style="padding-bottom: 12px; border-bottom: 1px solid #ECECE6">Swapped today's example to Tesco's latest interim results. <a href="#">Source</a></li>
+          <li>Prepared Thursday's investigation pack: 2 annual reports, 1 brief.</li>
+        </ul>
+      </section>
+
+      <section id="library" style="background: #FFFFFF; border: 1px solid #E3E3DC; border-radius: 14px; padding: 24px">
+        <h2 style="margin: 0 0 4px; font-size: 18px; font-weight: 600">For your own time</h2>
+        <div style="font-size: 13px; color: #5B5D57; margin-bottom: 14px">Fits your 40 spare minutes this week</div>
+        <div style="display: flex; flex-direction: column; gap: 12px; font-size: 14px">
+          <div style="display: flex; gap: 12px; align-items: center"><span style="width: 56px; flex: none; font-size: 11px; font-weight: 600; text-align: center; padding: 4px 0; border-radius: 6px; background: #EEE8F7; color: #4C2A85">VIDEO</span><span style="flex: 1">Accrual accounting explained · 25 min</span></div>
+          <div style="display: flex; gap: 12px; align-items: center"><span style="width: 56px; flex: none; font-size: 11px; font-weight: 600; text-align: center; padding: 4px 0; border-radius: 6px; background: #E6F2F0; color: #0A4743">BOOK</span><span style="flex: 1">[BOOK TITLE] · chapter 3 · 40 min</span></div>
+          <div style="display: flex; gap: 12px; align-items: center"><span style="width: 56px; flex: none; font-size: 11px; font-weight: 600; text-align: center; padding: 4px 0; border-radius: 6px; background: #FBF1E6; color: #8A3F06">ARTICLE</span><span style="flex: 1">Reading a cash flow statement · 12 min</span></div>
+        </div>
+      </section>
+
+      <section id="journal" style="background: #FFFFFF; border: 1px solid #E3E3DC; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 18px; font-weight: 600">Weekly journal</h2>
+        <label for="j1" style="font-size: 14px; color: #3D3F3A">What still feels unclear, and what are you enjoying most?</label>
+        <textarea id="j1" rows="4" placeholder="Write a few lines…" style="font: inherit; font-size: 14px; padding: 12px; border: 1px solid #D6D6CF; border-radius: 10px; resize: vertical"></textarea>
+        <button type="button" style="align-self: flex-start; font: inherit; font-weight: 600; font-size: 14px; padding: 10px 18px; min-height: 44px; border-radius: 10px; border: 1px solid #0F766E; background: #FFFFFF; color: #0F766E">Save entry</button>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

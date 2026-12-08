@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spot the error</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F6F2}
+a{color:#0F5F59}a:hover{color:#0A4743}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif}
+</style>
+</head>
+<body>
+<div style="font-family: Inter, sans-serif; color: #16181D; background: #F6F6F2; min-height: 100vh; box-sizing: border-box; padding: 28px 40px; display: flex; flex-direction: column; gap: 20px">
+  <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+    <div>
+      <div style="font-size: 13px; color: #5B5D57"><a href="01-today.html">Today</a> · Challenge · Income statement</div>
+      <h1 style="margin: 4px 0 0; font-size: 26px; font-weight: 600">Spot the errors: Harbour Coffee Ltd</h1>
+    </div>
+    <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+      <span style="font-size: 14px; color: #3D3F3A">Found <strong style="font-weight: 600">1 of 3</strong></span>
+      <span style="display: flex; gap: 6px" aria-hidden="true"><span style="width: 28px; height: 8px; border-radius: 99px; background: #0F766E"></span><span style="width: 28px; height: 8px; border-radius: 99px; background: #E3E3DC"></span><span style="width: 28px; height: 8px; border-radius: 99px; background: #E3E3DC"></span></span>
+      <span style="font-size: 14px; color: #5B5D57">· 6:40 left</span>
+    </div>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <section aria-label="Income statement" style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E3DC; border-radius: 14px; padding: 24px">
+      <div style="font-size: 13px; color: #5B5D57; margin-bottom: 4px">Fictional company · year ended 31 March 2026</div>
+      <h2 style="margin: 0 0 16px; font-size: 18px; font-weight: 600">Income statement (£)</h2>
+      <div style="font-size: 13px; color: #5B5D57; margin-bottom: 10px">Click any line you think is wrong.</div>
+      <div style="display: flex; flex-direction: column; font-size: 15px">
+        <button type="button" style="font: inherit; display: flex; justify-content: space-between; padding: 12px 14px; min-height: 44px; border: none; border-bottom: 1px solid #ECECE6; background: #FFFFFF; text-align: left; color: #16181D"><span>Revenue</span><span style="font-family: 'JetBrains Mono', monospace">480,000</span></button>
+        <button type="button" style="font: inherit; display: flex; justify-content: space-between; padding: 12px 14px; min-height: 44px; border: none; border-bottom: 1px solid #ECECE6; background: #FFFFFF; text-align: left; color: #16181D"><span>Cost of sales</span><span style="font-family: 'JetBrains Mono', monospace">(192,000)</span></button>
+        <button type="button" style="font: inherit; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; min-height: 44px; border: 2px solid #0F766E; border-radius: 8px; background: #E6F2F0; text-align: left; color: #16181D; font-weight: 600"><span>Gross profit <span style="font-weight: 500; font-size: 12px; color: #0A4743; margin-left: 8px">Found: should be 288,000</span></span><span style="font-family: 'JetBrains Mono', monospace; text-decoration: line-through">298,000</span></button>
+        <button type="button" style="font: inherit; display: flex; justify-content: space-between; padding: 12px 14px; min-height: 44px; border: none; border-bottom: 1px solid #ECECE6; background: #FFFFFF; text-align: left; color: #16181D"><span>Operating expenses</span><span style="font-family: 'JetBrains Mono', monospace">(150,000)</span></button>
+        <button type="button" style="font: inherit; display: flex; justify-content: space-between; padding: 12px 14px; min-height: 44px; border: none; border-bottom: 1px solid #ECECE6; background: #FFFFFF; text-align: left; color: #16181D"><span>New coffee roaster</span><span style="font-family: 'JetBrains Mono', monospace">(12,000)</span></button>
+        <button type="button" style="font: inherit; display: flex; justify-content: space-between; padding: 12px 14px; min-height: 44px; border: none; border-bottom: 1px solid #ECECE6; background: #FFFFFF; text-align: left; color: #16181D"><span>Depreciation</span><span style="font-family: 'JetBrains Mono', monospace">(24,000)</span></button>
+        <button type="button" style="font: inherit; display: flex; justify-content: space-between; padding: 12px 14px; min-height: 44px; border: none; border-bottom: 1px solid #ECECE6; background: #FFFFFF; text-align: left; color: #16181D"><span>Dividends paid</span><span style="font-family: 'JetBrains Mono', monospace">(20,000)</span></button>
+        <button type="button" style="font: inherit; display: flex; justify-content: space-between; padding: 12px 14px; min-height: 44px; border: none; border-bottom: 1px solid #ECECE6; background: #FFFFFF; text-align: left; color: #16181D; font-weight: 600"><span>Operating profit</span><span style="font-family: 'JetBrains Mono', monospace">92,000</span></button>
+        <button type="button" style="font: inherit; display: flex; justify-content: space-between; padding: 12px 14px; min-height: 44px; border: none; border-bottom: 1px solid #ECECE6; background: #FFFFFF; text-align: left; color: #16181D"><span>Interest</span><span style="font-family: 'JetBrains Mono', monospace">(6,000)</span></button>
+        <button type="button" style="font: inherit; display: flex; justify-content: space-between; padding: 12px 14px; min-height: 44px; border: none; border-bottom: 1px solid #ECECE6; background: #FFFFFF; text-align: left; color: #16181D"><span>Tax</span><span style="font-family: 'JetBrains Mono', monospace">(21,500)</span></button>
+        <button type="button" style="font: inherit; display: flex; justify-content: space-between; padding: 12px 14px; min-height: 44px; border: none; border-top: 2px solid #16181D; background: #FFFFFF; text-align: left; color: #16181D; font-weight: 600"><span>Profit after tax</span><span style="font-family: 'JetBrains Mono', monospace">64,500</span></button>
+      </div>
+    </section>
+
+    <aside style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px">
+      <section style="background: #E6F2F0; border-radius: 14px; padding: 20px; font-size: 14px; line-height: 1.5; color: #0A3532">
+        <h2 style="margin: 0 0 8px; font-size: 16px; font-weight: 600">Nice catch</h2>
+        480,000 − 192,000 is 288,000. An arithmetic slip at gross profit flows into every line below it.
+      </section>
+      <section style="background: #FFFFFF; border: 1px solid #E3E3DC; border-radius: 14px; padding: 20px; font-size: 14px; line-height: 1.5">
+        <h2 style="margin: 0 0 8px; font-size: 16px; font-weight: 600">Hints (cost 1 point each)</h2>
+        <button type="button" style="font: inherit; width: 100%; text-align: left; min-height: 44px; padding: 10px 12px; border: 1px solid #D6D6CF; border-radius: 10px; background: #FFFFFF; margin-bottom: 8px">Hint 1: one line isn't an expense at all</button>
+        <button type="button" style="font: inherit; width: 100%; text-align: left; min-height: 44px; padding: 10px 12px; border: 1px solid #D6D6CF; border-radius: 10px; background: #FFFFFF">Hint 2: think about long-lived assets</button>
+      </section>
+      <section style="background: #FFFFFF; border: 1px solid #E3E3DC; border-radius: 14px; padding: 20px; font-size: 14px; line-height: 1.5">
+        <h2 style="margin: 0 0 8px; font-size: 16px; font-weight: 600">Why this format works</h2>
+        Finding mistakes in a near-real statement trains the scepticism analysts use when reading accounts.
+      </section>
+    </aside>
+  </div>
+</div>
+</body>
+</html>
