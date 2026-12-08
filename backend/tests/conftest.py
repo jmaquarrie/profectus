@@ -94,3 +94,25 @@ def db_client(engine: Engine, settings: Settings) -> Iterator[TestClient]:
     tables = [t for t in Base.metadata.tables if t not in KEEP_TABLES]
     with engine.begin() as conn:
         conn.execute(text(f"TRUNCATE {', '.join(tables)} RESTART IDENTITY CASCADE"))
+
+
+# --- LLM ------------------------------------------------------------------------
+
+from app.llm.client import ListRecorder, LLMClient  # noqa: E402
+from app.llm.fake import FakeProvider  # noqa: E402
+
+
+@pytest.fixture
+def fake_llm() -> FakeProvider:
+    return FakeProvider()
+
+
+@pytest.fixture
+def app_client(engine: Engine, settings: Settings, fake_llm: FakeProvider) -> Iterator[TestClient]:
+    """App against the migrated test DB, with the LLM replaced by `fake_llm`."""
+    llm = LLMClient(fake_llm, settings, ListRecorder())
+    with TestClient(create_app(settings, llm=llm)) as c:
+        yield c
+    tables = [t for t in Base.metadata.tables if t not in KEEP_TABLES]
+    with engine.begin() as conn:
+        conn.execute(text(f"TRUNCATE {', '.join(tables)} RESTART IDENTITY CASCADE"))

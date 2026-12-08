@@ -58,7 +58,8 @@ class Settings(BaseSettings):
     hermes_base_url: str = "http://127.0.0.1:8642/v1"
     hermes_api_key: SecretStr = SecretStr("")
     hermes_provider: str = "anthropic"
-    hermes_timeout_s: float = 180.0
+    # Curriculum discovery runs web research inside Hermes and can take minutes.
+    hermes_timeout_s: float = 600.0
     llm_prices: dict[str, ModelPrice] = Field(default_factory=dict)
 
     # Built SPA served by the API in production (web/dist). Unset in dev.

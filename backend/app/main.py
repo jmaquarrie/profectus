@@ -19,12 +19,13 @@ from app.api import health
 from app.api import learner as learner_api
 from app.config import Settings, get_settings
 from app.db.session import make_engine, make_session_factory
+from app.llm.client import DbCallRecorder, LLMClient, build_llm_client
 from app.logging import configure_logging, get_logger
 
 log = get_logger(__name__)
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -> FastAPI:
     settings = settings or get_settings()
     if settings.environment == "prod" and settings.session_secret.get_secret_value() in {
         "",
@@ -37,6 +38,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.engine = make_engine(settings.database_url)
     app.state.session_factory = make_session_factory(app.state.engine)
+    # Every AI request goes through Hermes; tests pass a client with a fake provider.
+    app.state.llm = llm or build_llm_client(
+        settings, recorder=DbCallRecorder(app.state.session_factory)
+    )
 
     @app.middleware("http")
     async def request_logging(
