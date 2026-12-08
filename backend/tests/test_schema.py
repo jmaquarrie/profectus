@@ -26,7 +26,7 @@ def test_agent_editable_tables_carry_provenance_columns() -> None:
     agent_editable = [
         "learner_profiles", "courses", "curriculum_sources", "milestones", "topics",
         "objectives", "classes", "asset_types", "assets", "external_materials",
-        "homework", "items", "gate_exams", "weekly_targets", "staging_drafts",
+        "homework", "items", "gate_exams", "weekly_targets", "staging_drafts", "topic_maps",
     ]  # fmt: skip
     for name in agent_editable:
         cols = set(Base.metadata.tables[name].c.keys())

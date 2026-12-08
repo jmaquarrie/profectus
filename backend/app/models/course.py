@@ -12,6 +12,7 @@ from app.models.enums import (
     BloomLevel,
     ClassStatus,
     CourseStatus,
+    DiagnosticStatus,
     DreyfusLevel,
     KickoffStatus,
     MilestoneStatus,
@@ -31,6 +32,8 @@ class Course(Base, Versioned):
     definition_of_done: Mapped[str | None] = mapped_column(sa.Text)
     skill_type: Mapped[SkillType | None] = str_enum(SkillType, nullable=True)
     status: Mapped[CourseStatus] = str_enum(CourseStatus, default=CourseStatus.kickoff)
+    # Captured at kickoff: availability, motivation, formats, data_permissions.
+    settings: Mapped[dict[str, Any]] = json_col()
     current_milestone_id: Mapped[uuid.UUID | None] = mapped_column(
         sa.ForeignKey("milestones.id", use_alter=True, ondelete="SET NULL"), nullable=True
     )
@@ -139,3 +142,33 @@ class Activity(Base, Timestamps):
     class_version_id: Mapped[uuid.UUID] = fk("class_versions.id")
     asset_id: Mapped[uuid.UUID] = fk("assets.id")
     order: Mapped[int] = mapped_column(sa.Integer)
+
+
+class TopicMap(Base, Versioned):
+    """Weighted topic map merged (by code) from the curriculum sources."""
+
+    __tablename__ = "topic_maps"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    course_id: Mapped[uuid.UUID] = fk("courses.id")
+    milestone_id: Mapped[uuid.UUID | None] = fk("milestones.id", nullable=True)
+    # [{key, title, summary, weight, agreement, sources: [curriculum_source ids]}]
+    topics: Mapped[list[Any]] = json_col(list)
+
+
+class Diagnostic(Base, Timestamps):
+    """Starting-level test. Items hold the answer key: never send them as-is."""
+
+    __tablename__ = "diagnostics"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    course_id: Mapped[uuid.UUID] = fk("courses.id")
+    topic_map_id: Mapped[uuid.UUID | None] = fk("topic_maps.id", nullable=True)
+    status: Mapped[DiagnosticStatus] = str_enum(
+        DiagnosticStatus, default=DiagnosticStatus.in_progress
+    )
+    items: Mapped[list[Any]] = json_col(list)
+    answers: Mapped[dict[str, Any]] = json_col()
+    # {topic_key: {score, level, answered, correct}}
+    results: Mapped[dict[str, Any]] = json_col()
+    created_by: Mapped[str] = mapped_column(sa.String(64), server_default="user")

@@ -8,10 +8,12 @@ from app.models.course import (
     Course,
     CourseClass,
     CurriculumSource,
+    Diagnostic,
     KickoffSession,
     Milestone,
     Objective,
     Topic,
+    TopicMap,
 )
 from app.models.engagement import Checkin, EngagementEvent, JournalEntry, WeeklyTarget
 from app.models.learner import LearnerProfile, User
@@ -40,6 +42,7 @@ __all__ = [
     "Course",
     "CourseClass",
     "CurriculumSource",
+    "Diagnostic",
     "Document",
     "EngagementEvent",
     "ExternalMaterial",
@@ -58,6 +61,7 @@ __all__ = [
     "ReviewCard",
     "StagingDraft",
     "Topic",
+    "TopicMap",
     "User",
     "WeeklyTarget",
 ]

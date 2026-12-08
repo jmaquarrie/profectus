@@ -165,3 +165,8 @@ class LlmCallStatus(StrEnum):
     ok = "ok"
     invalid_output = "invalid_output"
     error = "error"
+
+
+class DiagnosticStatus(StrEnum):
+    in_progress = "in_progress"
+    completed = "completed"
