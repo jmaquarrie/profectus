@@ -120,12 +120,17 @@ def create_versioned[V: Versioned](
     reason: str,
     summary: str | None = None,
     course_id: uuid.UUID | None = None,
+    log: bool = True,
 ) -> V:
+    """Insert a row as version 1. With log=False the caller writes one summary
+    changelog entry for a bulk change instead (the row still has actor/reason)."""
     obj.version = 1
     obj.created_by = require_actor(actor)
     obj.reason = require_reason(reason)
     db.add(obj)
     db.flush()
+    if not log:
+        return obj
     record_change(
         db,
         summary=summary or f"Created {type(obj).__name__}",

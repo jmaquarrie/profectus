@@ -54,6 +54,12 @@ class Settings(BaseSettings):
     embedding_dim: int = 1024
     diagnostic_topics: int = Field(default=12, ge=1, le=40, description="Topics tested")
     diagnostic_min_coverage: float = Field(default=0.75, ge=0, le=1)
+    # Milestone depth (CLAUDE.md principle 6): ~30 topics x ~2 classes.
+    plan_target_topics: int = 30
+    plan_min_topics: int = 20
+    plan_max_topics: int = 40
+    plan_classes_per_topic: int = 2
+    class_minutes: int = Field(default=30, description="Typical class length")
 
     # LLM via Hermes (OpenAI-compatible API server).
     model_tiers: ModelTiers = ModelTiers()

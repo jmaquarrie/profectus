@@ -113,3 +113,33 @@ def through_diagnostic(client: TestClient, fake: FakeProvider) -> str:
     r = client.post(f"/api/courses/{cid}/diagnostic/answers", json={"answers": answers})
     assert r.status_code == 200, r.text
     return cid
+
+
+def plan_reply(n_topics: int = 30, keys: list[str] | None = None, *, bloom: str = "apply") -> str:
+    keys = keys or []
+    topics = []
+    for i in range(n_topics):
+        topics.append(
+            {
+                "title": f"Planned topic {i + 1}",
+                "summary": "Summary.",
+                "source_topic_keys": [keys[i]] if i < len(keys) else [],
+                "objectives": [
+                    {"statement": f"Explain idea {i + 1}", "bloom_level": "understand"},
+                    {"statement": f"Use idea {i + 1}", "bloom_level": bloom},
+                ],
+                "classes": [{"title": f"Class {i + 1}.1"}, {"title": f"Class {i + 1}.2"}],
+            }
+        )
+    return json.dumps(
+        {
+            "title": "Milestone A",
+            "rationale": "Why this order.",
+            "topics": topics,
+            "capstone_brief": "A realistic whole task.",
+        }
+    )
+
+
+def topic_keys(client: TestClient, cid: str) -> list[str]:
+    return [t["key"] for t in client.get(f"/api/courses/{cid}").json()["topic_map"]["topics"]]

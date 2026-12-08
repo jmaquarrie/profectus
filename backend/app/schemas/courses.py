@@ -41,3 +41,11 @@ class DiagnosticAnswers(BaseModel):
     """Chosen option index per question id; null means "I don't know"."""
 
     answers: dict[str, int | None]
+
+
+class PlanRequest(BaseModel):
+    feedback: str | None = Field(default=None, max_length=4000)
+
+
+class AcceptPlan(BaseModel):
+    draft_id: uuid.UUID

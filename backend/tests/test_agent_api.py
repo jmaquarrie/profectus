@@ -1,6 +1,7 @@
 """Agent-token scoping: each endpoint admits exactly the roles whose scopes allow it."""
 
 import uuid
+from typing import Any
 
 import pytest
 from fastapi.routing import APIRoute
@@ -40,11 +41,21 @@ def tokens(db: Session) -> dict[AgentRole, str]:
     return {role: issue_agent_token(db, role=role)[1] for role in AgentRole}
 
 
+def _scope_checks(dependant: Any) -> list[str]:
+    found = []
+    for dep in dependant.dependencies:
+        name = getattr(dep.call, "__name__", "")
+        if name.startswith("require_"):
+            found.append(name)
+        found.extend(_scope_checks(dep))
+    return found
+
+
 def test_every_agent_route_is_covered_and_scoped() -> None:
     routes = [r for r in router.routes if isinstance(r, APIRoute) and r.path != "/agent/whoami"]
     tested = {(m, p.split("?")[0]) for m, p, _ in ENDPOINTS}
     for r in routes:
-        assert r.dependencies, f"{r.path} has no scope dependency"
+        assert _scope_checks(r.dependant), f"{r.path} has no scope check"
         for method in r.methods:
             concrete = r.path.replace("{draft_id}", DID).replace("{exam_id}", DID)
             assert (method, concrete) in tested, f"untested route {method} {r.path}"
@@ -71,8 +82,9 @@ def test_scope_matrix(
 ) -> None:
     for role, token in tokens.items():
         r = db_client.request(method, path, headers=bearer(token))
-        expected = 501 if scope in ROLE_SCOPES[role] else 403
-        assert r.status_code == expected, f"{role.value} {method} {path}: {r.status_code}"
+        # Scoped roles get past auth: 501 for stubs, 422 for real endpoints sent no body.
+        expected = {501, 422} if scope in ROLE_SCOPES[role] else {403}
+        assert r.status_code in expected, f"{role.value} {method} {path}: {r.status_code}"
 
 
 def test_examiner_cannot_see_drafts_or_teaching_context(

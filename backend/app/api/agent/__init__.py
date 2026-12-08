@@ -10,10 +10,15 @@ from __future__ import annotations
 import uuid
 from typing import Annotated, Any, NoReturn
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from pydantic import BaseModel, Field
 
-from app.auth.deps import AgentPrincipal, current_agent, require_scope
+from app.auth.deps import AgentPrincipal, DbSession, current_agent, require_scope
 from app.auth.scopes import Scope
+from app.domain.milestone_plan import MilestonePlan
+from app.models import Course
+from app.services import planning
+from app.services.courses import latest_diagnostic, latest_topic_map
 
 router = APIRouter(prefix="/agent", tags=["agent"])
 
@@ -77,10 +82,44 @@ def progress_summary(course_id: Annotated[uuid.UUID, Query()]) -> None:
     not_implemented("GET /agent/progress-summary", 2)
 
 
-@router.post("/milestone-plan", dependencies=scoped(Scope.milestone_propose))
-def submit_milestone_plan() -> None:
-    """Architect: submit/revise milestone outline (to staging)."""
-    not_implemented("POST /agent/milestone-plan", 1)
+class MilestonePlanSubmission(BaseModel):
+    course_id: uuid.UUID
+    plan: MilestonePlan
+    reason: str = Field(min_length=1)
+
+
+@router.post("/milestone-plan", status_code=status.HTTP_201_CREATED)
+def submit_milestone_plan(
+    body: MilestonePlanSubmission,
+    request: Request,
+    db: DbSession,
+    agent: Annotated[AgentPrincipal, Depends(require_scope(Scope.milestone_propose))],
+) -> dict[str, Any]:
+    """Architect: submit/revise a milestone outline. It lands in staging and is
+    checked by code; promotion to live content is done by the app, not the agent."""
+    course = db.get(Course, body.course_id)
+    topic_map = latest_topic_map(db, body.course_id) if course else None
+    if course is None or topic_map is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Course or topic map not found")
+    levels = planning.plan_levels(latest_diagnostic(db, course.id), topic_map)
+    draft = planning.stage_plan(
+        db,
+        request.app.state.settings,
+        course,
+        topic_map,
+        body.plan,
+        submitted_by=agent.agent,
+        reason=body.reason,
+        levels=levels,
+    )
+    db.commit()
+    report = draft.audit_report or {}
+    return {
+        "draft_id": str(draft.id),
+        "status": draft.status.value,
+        "errors": report.get("errors", []),
+        "warnings": report.get("warnings", []),
+    }
 
 
 @router.post("/emails/morning", dependencies=scoped(Scope.email_submit))
