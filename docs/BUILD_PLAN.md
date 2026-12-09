@@ -34,6 +34,14 @@ Acceptance criteria
 - Milestone outline: ~30 topics, objectives (Bloom level), ~2 planned classes each, gate exam + capstone brief.
 - Success test: Josh creates a first course from scratch and the plan feels right.
 
+Status: built. Kickoff chat (`/api/courses/{id}/kickoff/messages`), discovery
+(Scout via Hermes web search, merged into a weighted topic map), a diagnostic of
+two questions per topic (key withheld until submission), and an Architect plan
+that is staged, checked in code (topic count, objectives, Bloom levels, capacity)
+and promoted on acceptance with dated classes, a gate exam, a weekly target and a
+changelog entry. Agents can also submit plans via `POST /agent/milestone-plan`.
+The success test needs the real Hermes gateway.
+
 ## Phase 2 — Daily practice loop
 Classes (warm-up, material, worked example, activity, check, homework), quizzes per objective, FSRS reviews, mistakes journal, Today screen, morning email (Coach, simple version).
 

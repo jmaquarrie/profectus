@@ -133,7 +133,14 @@ NPM runs outside this LXC. Add a Proxy Host:
 
   ```nginx
   location /agent/ { deny all; }
+  proxy_read_timeout 600s;
+  proxy_send_timeout 600s;
   ```
+
+  The timeouts matter: curriculum discovery and milestone planning wait for
+  Hermes to research and write, which can take several minutes. NPM's default
+  of 60 seconds would cut the request off while the app is still working.
+  Keep them in step with `PROFECTUS_HERMES_TIMEOUT_S` (600 by default).
 
 Then in `/etc/profectus/profectus.env` set `FORWARDED_ALLOW_IPS=<npm-ip>` and
 keep `PROFECTUS_SESSION_HTTPS_ONLY=true`, and restart `profectus-api`.
