@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { AuthProvider, RequireAuth } from "./auth";
 import { Layout } from "./components/Layout";
+import { CoursesProvider } from "./courses";
+import { CourseSetup } from "./routes/CourseSetup";
 import { ClassView } from "./routes/ClassView";
 import { Journal } from "./routes/Journal";
 import { Kickoff } from "./routes/Kickoff";
@@ -22,12 +24,16 @@ createRoot(document.getElementById("root")!).render(
           <Route
             element={
               <RequireAuth>
-                <Layout />
+                <CoursesProvider>
+                  <Layout />
+                </CoursesProvider>
               </RequireAuth>
             }
           >
             <Route index element={<Today />} />
             <Route path="kickoff" element={<Kickoff />} />
+            <Route path="courses/:courseId" element={<Today />} />
+            <Route path="courses/:courseId/setup" element={<CourseSetup />} />
             <Route path="class" element={<ClassView />} />
             <Route path="class/:classId" element={<ClassView />} />
             <Route path="skill-tree" element={<SkillTree />} />

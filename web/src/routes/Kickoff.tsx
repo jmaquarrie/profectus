@@ -1,37 +1,54 @@
-import { Card, Empty, PageHeader } from "../components/Page";
-
-const STEPS = ["Goal", "Your time", "Motivation", "Diagnostic", "Plan"];
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { api } from "../api";
+import { useCourses } from "../courses";
+import { Card, PageHeader } from "../components/Page";
+import { ErrorNote } from "../components/Working";
 
 export function Kickoff() {
+  const navigate = useNavigate();
+  const { courses, refresh } = useCourses();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const unfinished = courses.filter((c) => c.stage !== "active");
+
+  async function start() {
+    setBusy(true);
+    setError(null);
+    try {
+      const course = await api.createCourse();
+      await refresh();
+      navigate(`/courses/${course.id}/setup`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't start a course");
+      setBusy(false);
+    }
+  }
+
   return (
     <>
       <PageHeader eyebrow="New course" title="What would you like to learn?" />
-      <ol className="steps">
-        {STEPS.map((s, i) => (
-          <li key={s} className={i === 0 ? "current" : ""}>
-            <span>{i + 1}</span> {s}
-          </li>
-        ))}
-      </ol>
-      <div className="grid-kickoff">
-        <Card title="Conversation" className="chat">
-          <Empty>The kickoff conversation arrives in Phase 1.</Empty>
-          <form className="composer" onSubmit={(e) => e.preventDefault()}>
-            <input disabled placeholder="Describe what you want to learn…" aria-label="Message" />
-            <button className="button" disabled>Send</button>
-          </form>
-        </Card>
-        <Card title="Your course, so far">
-          <dl className="facts">
-            {["Goal", "Skill type", "Weekly capacity", "Curriculum sources", "Real data you allow"].map((k) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>Not set yet</dd>
-              </div>
+      <ErrorNote error={error} />
+      <Card title="Start a new course">
+        <p>
+          We'll talk about your goal, your time and how you like to learn. Then I'll research the best curriculum, check where you're
+          starting from, and plan your first milestone in full.
+        </p>
+        <button className="button" onClick={start} disabled={busy}>
+          {busy ? "Starting…" : "Start"}
+        </button>
+      </Card>
+      {unfinished.length > 0 && (
+        <Card title="Carry on setting up">
+          <ul className="plain-list">
+            {unfinished.map((c) => (
+              <li key={c.id}>
+                <Link to={`/courses/${c.id}/setup`}>{c.title}</Link> <span className="muted small">· {c.stage}</span>
+              </li>
             ))}
-          </dl>
+          </ul>
         </Card>
-      </div>
+      )}
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from "react-router";
 import { useAuth } from "../auth";
+import { courseHref, useCourses } from "../courses";
 
 const NAV = [
   { to: "/", label: "Today", end: true },
@@ -12,6 +13,7 @@ const NAV = [
 
 export function Layout() {
   const { user, logout } = useAuth();
+  const { courses } = useCourses();
   return (
     <div className="shell">
       <aside className="sidebar">
@@ -24,7 +26,16 @@ export function Layout() {
           ))}
         </nav>
         <div className="sidebar-section">Courses</div>
-        <p className="sidebar-empty">No courses yet</p>
+        {courses.length ? (
+          courses.map((c) => (
+            <NavLink key={c.id} to={courseHref(c)} className="nav-link course-link">
+              {c.title}
+              {c.stage !== "active" && <span className="badge">setting up</span>}
+            </NavLink>
+          ))
+        ) : (
+          <p className="sidebar-empty">No courses yet</p>
+        )}
         <div className="sidebar-footer">
           {user && <span>{user.name}</span>}
           <button type="button" className="link-button" onClick={() => void logout()}>
