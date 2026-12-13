@@ -10,6 +10,7 @@ const NAV = [
   { to: "/gate", label: "Gate" },
   { to: "/journal", label: "Journal" },
   { to: "/library", label: "Library" },
+  { to: "/settings", label: "Settings" },
 ];
 
 export function Layout() {

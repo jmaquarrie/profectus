@@ -273,3 +273,16 @@ select { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-
 .exam-result .question.wrong { border-left: 3px solid var(--amber); padding-left: 10px; }
 .exam-result .question.right { border-left: 3px solid var(--teal); padding-left: 10px; }
 .card form .button { margin-top: 8px; }
+
+/* Settings: AI agents */
+.lede { color: var(--muted); max-width: 760px; margin: -6px 0 18px; }
+.roles { width: 100%; border-collapse: collapse; }
+.roles th, .roles td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.roles th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.roles td:first-child { width: 42%; }
+.roles .tag { margin-left: 8px; }
+.roles select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); max-width: 100%; }
+.warn { color: var(--amber); margin-top: 4px; }
+.agents { list-style: none; padding: 0; margin: 0 0 10px; }
+.agents li { padding: 6px 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; background: var(--ground); padding: 1px 5px; border-radius: 4px; }

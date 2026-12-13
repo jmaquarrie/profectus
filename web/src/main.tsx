@@ -13,6 +13,7 @@ import { Library } from "./routes/Library";
 import { Login } from "./routes/Login";
 import { NotFound } from "./routes/NotFound";
 import { Reviews } from "./routes/Reviews";
+import { Settings } from "./routes/Settings";
 import { SkillTree } from "./routes/SkillTree";
 import { Today } from "./routes/Today";
 import "./styles.css";
@@ -44,6 +45,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="skill-tree" element={<SkillTree />} />
             <Route path="library" element={<Library />} />
             <Route path="journal" element={<Journal />} />
+            <Route path="settings" element={<Settings />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

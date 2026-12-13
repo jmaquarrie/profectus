@@ -222,6 +222,27 @@ export type GateView = {
     } | null;
   } | null;
 };
+export type AgentStatus = { name: string; status: "online" | "unauthorised" | "offline" | "error"; model: string | null; detail: string | null };
+export type ModelSource = "tier" | "agent";
+export type RoleRoute = {
+  key: string;
+  label: string;
+  description: string;
+  needs_web: boolean;
+  agent: string;
+  model: ModelSource;
+  chosen: boolean;
+  suggested_agent: string;
+  tier: string;
+  tier_model: string;
+};
+export type AgentSettings = {
+  roles: RoleRoute[];
+  agents: AgentStatus[];
+  hermes_base_url: string;
+  agents_file: string;
+  warnings: string[];
+};
 export type CourseDetail = CourseSummary & {
   goal: string | null;
   definition_of_done: string | null;
@@ -282,6 +303,9 @@ export const api = {
   sitExam: (courseId: string, answers: Record<string, unknown>, written: Record<string, string>) =>
     post<GateView>(`/api/courses/${courseId}/gate/exam/answers`, { answers, written }),
   submitCapstone: (courseId: string, text: string) => post<GateView>(`/api/courses/${courseId}/gate/capstone`, { text }),
+  agentSettings: () => request<AgentSettings>("/api/settings/agents"),
+  saveAgentSettings: (choices: Record<string, { agent: string; model: ModelSource }>) =>
+    request<AgentSettings>("/api/settings/agents", { method: "PUT", body: JSON.stringify(choices) }),
   login: (email: string, password: string) =>
     request<User>("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
   logout: () => request<void>("/api/auth/logout", { method: "POST" }),
