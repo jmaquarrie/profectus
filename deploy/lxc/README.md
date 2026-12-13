@@ -109,6 +109,35 @@ Hermes profile has enabled (possibly including a terminal). Learner text is
 sent to it. Keep it on `127.0.0.1` with a strong key, and use `hermes tools`
 to disable tools the Profectus profile doesn't need (live features need none).
 
+### Daily jobs (systemd timers)
+
+`install.sh` installs and enables two timers, which run the `profectus` CLI as
+the `profectus` user. They use the LXC's local time, so set its time zone
+first (`timedatectl set-timezone Europe/London`).
+
+| Timer | When | What |
+| --- | --- | --- |
+| `profectus-prepare-classes.timer` | 02:30 | Keeps the next 5 classes of each active course ready: the Author writes each class through Hermes, the Examiner sets its check, code validates both, the app promotes them. Stops at the first Hermes error and tries again the next night. |
+| `profectus-morning-email.timer` | 06:45 | The morning email (see below). Sent at most once a day. |
+
+A class that isn't ready yet can also be prepared from its page ("Prepare this
+class now"). Run either job by hand to check it:
+
+```bash
+sudo -u profectus bash -c 'set -a; . /etc/profectus/profectus.env; cd /opt/profectus/backend && .venv/bin/profectus prepare-classes --window 1'
+sudo -u profectus bash -c 'set -a; . /etc/profectus/profectus.env; cd /opt/profectus/backend && .venv/bin/profectus send-morning-email --dry-run'
+systemctl list-timers 'profectus-*'
+journalctl -u profectus-prepare-classes -n 50
+```
+
+**Morning email.** Add your SMTP details to `/etc/profectus/profectus.env`
+(see the `PROFECTUS_SMTP_*` lines in `profectus.env.example`; for Gmail, use an
+app password with `smtp.gmail.com`, port 587). It goes to the address of your
+Profectus account. Without `PROFECTUS_SMTP_HOST` nothing is sent and
+`--dry-run` shows what would be. The figures in it are computed by Profectus;
+the Coach (light tier, via Hermes) adds a short note, and the email still goes
+if Hermes is down.
+
 ### Scheduled agent pipelines (Phase 5)
 
 The nightly agents (Scout, Author, Auditor, Coach, ...) are Hermes scheduled
@@ -133,14 +162,14 @@ NPM runs outside this LXC. Add a Proxy Host:
 
   ```nginx
   location /agent/ { deny all; }
-  proxy_read_timeout 600s;
-  proxy_send_timeout 600s;
+  proxy_read_timeout 1800s;
+  proxy_send_timeout 1800s;
   ```
 
-  The timeouts matter: curriculum discovery and milestone planning wait for
-  Hermes to research and write, which can take several minutes. NPM's default
-  of 60 seconds would cut the request off while the app is still working.
-  Keep them in step with `PROFECTUS_HERMES_TIMEOUT_S` (600 by default).
+  The timeouts matter: curriculum discovery, milestone planning and preparing a
+  class wait for Hermes to research and write, which can take several minutes
+  (preparing a class makes two to four Hermes calls). NPM's default of 60
+  seconds would cut the request off while the app is still working.
 
 Then in `/etc/profectus/profectus.env` set `FORWARDED_ALLOW_IPS=<npm-ip>` and
 keep `PROFECTUS_SESSION_HTTPS_ONLY=true`, and restart `profectus-api`.
@@ -152,5 +181,7 @@ keep `PROFECTUS_SESSION_HTTPS_ONLY=true`, and restart `profectus-api`.
 | `install.sh` | Install/update on Debian (idempotent) |
 | `profectus.env.example` | All settings, copied to `/etc/profectus/profectus.env` |
 | `profectus-api.service` | API + web app (runs migrations on start) |
-| `profectus-worker.service.example` | Background worker, from Phase 2 |
+| `profectus-prepare-classes.{service,timer}` | Nightly class preparation |
+| `profectus-morning-email.{service,timer}` | Daily morning email |
+| `profectus-worker.service.example` | Background worker (not used yet) |
 | `hermes-gateway.service.example` | Hermes gateway as a service |

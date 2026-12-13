@@ -45,6 +45,17 @@ The success test needs the real Hermes gateway.
 ## Phase 2 — Daily practice loop
 Classes (warm-up, material, worked example, activity, check, homework), quizzes per objective, FSRS reviews, mistakes journal, Today screen, morning email (Coach, simple version).
 
+Status: built. Classes are prepared through Hermes: the Author writes cited
+material, a worked example, a practice activity and homework; the Examiner
+writes the check from the objectives only. Code checks both (citations,
+objectives, formulas), stages them and promotes them. Numbers in worked examples
+and numeric questions come from formulas evaluated by code. Answers are marked
+by code; wrong answers go to the mistakes journal tagged with their
+misconception; every answer schedules an FSRS review; mastery counts Examiner
+questions only. Nightly preparation and the morning email run as systemd timers
+calling the CLI (procrastinate is still deferred until a job needs a queue).
+Not yet: rescheduling missed classes (Phase 4), the Auditor (Phase 5).
+
 ## Phase 3 — Tutor and Examiner
 Live tutor with teach-back mode; Examiner-run gate exam with 85% threshold and capstone marking by rubric.
 

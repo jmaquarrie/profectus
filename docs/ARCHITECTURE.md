@@ -17,7 +17,7 @@ Browser ──┤ Nginx Proxy Manager → web (static SPA) + api (FastAPI)      
 
 - **api** — FastAPI app: learner-facing REST API + agent API (separate router, separate auth).
 - **web** — single-page app (React + Vite + TypeScript) built to static files and served by the api process.
-- **worker** — background job runner using `procrastinate` (Postgres-backed, no extra service). Handles TTS, slide rendering, email sending, nightly housekeeping.
+- **worker** — background job runner using `procrastinate` (Postgres-backed, no extra service), added when a job needs a queue (TTS, slide rendering). Until then, scheduled work (nightly class preparation, the morning email) runs as systemd timers calling the `profectus` CLI.
 - **Hermes agents** — external; scheduled by Hermes. They read context and submit drafts only via the agent API.
 - **LLM access** — all AI goes through Hermes. `app/llm/` has a provider interface whose implementation calls Hermes' OpenAI-compatible API server (`POST /v1/chat/completions`) synchronously at request time for live features (Tutor, kickoff chat, Examiner marking). Scheduled pipelines run as Hermes scheduled tasks against the agent API. The app never calls the Claude API directly.
 
