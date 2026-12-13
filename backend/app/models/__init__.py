@@ -20,6 +20,7 @@ from app.models.engagement import (
     EngagementEvent,
     JournalEntry,
     OutboundEmail,
+    TutorSession,
     WeeklyTarget,
 )
 from app.models.learner import LearnerProfile, User
@@ -69,6 +70,7 @@ __all__ = [
     "StagingDraft",
     "Topic",
     "TopicMap",
+    "TutorSession",
     "User",
     "WeeklyTarget",
 ]

@@ -73,3 +73,18 @@ class OutboundEmail(Base, Timestamps):
     created_by: Mapped[str] = mapped_column(sa.String(64), server_default="system")
 
     __table_args__ = (sa.UniqueConstraint("user_id", "kind", "for_date"),)
+
+
+class TutorSession(Base, Timestamps):
+    """A conversation with the Tutor about one class: 'ask' or 'teach_back'."""
+
+    __tablename__ = "tutor_sessions"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    user_id: Mapped[uuid.UUID] = fk("users.id")
+    course_id: Mapped[uuid.UUID] = fk("courses.id")
+    class_id: Mapped[uuid.UUID | None] = fk("classes.id", nullable=True)
+    mode: Mapped[str] = mapped_column(sa.String(16))
+    transcript: Mapped[list[Any]] = json_col(list)
+    # What the Tutor noticed (gaps, misconceptions, strengths), for the learner profile.
+    notes: Mapped[list[Any]] = json_col(list)

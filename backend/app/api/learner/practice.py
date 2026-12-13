@@ -14,7 +14,7 @@ from app.llm.deps import Llm
 from app.llm.types import LLMError
 from app.models import JournalEntry
 from app.models.enums import HomeworkStatus
-from app.services import class_prep, lessons, practice
+from app.services import class_prep, lessons, practice, tutor
 from app.services.courses import ai_unavailable, get_owned_course
 
 router = APIRouter(prefix="/courses/{course_id}", tags=["practice"])
@@ -27,6 +27,12 @@ class AnswerIn(BaseModel):
     source: Literal["warm_up", "activity", "check", "review"]
     class_id: uuid.UUID | None = None
     duration_s: int | None = Field(default=None, ge=0, le=36000)
+
+
+class TutorIn(BaseModel):
+    mode: Literal["ask", "teach_back"]
+    message: str | None = Field(default=None, max_length=8000)
+    new: bool = False
 
 
 class HomeworkUpdate(BaseModel):
@@ -158,3 +164,45 @@ def add_journal(
         "body": e.body,
         "created_at": e.created_at.isoformat(),
     }
+
+
+@router.get("/classes/{class_id}/tutor")
+def get_tutor(
+    course_id: uuid.UUID,
+    class_id: uuid.UUID,
+    user: CurrentUser,
+    db: DbSession,
+    mode: Literal["ask", "teach_back"] = "ask",
+) -> dict[str, Any]:
+    course = get_owned_course(db, user, course_id)
+    cls = practice.get_class(db, course, class_id)
+    return tutor.session_view(tutor.latest_session(db, user, cls, mode), mode)
+
+
+@router.post("/classes/{class_id}/tutor")
+def talk_to_tutor(
+    course_id: uuid.UUID,
+    class_id: uuid.UUID,
+    body: TutorIn,
+    user: CurrentUser,
+    db: DbSession,
+    llm: Llm,
+) -> dict[str, Any]:
+    """Send a message to the Tutor (or open a teach-back round) and wait for the reply."""
+    course = get_owned_course(db, user, course_id)
+    cls = practice.get_class(db, course, class_id)
+    if body.mode == "ask" and not (body.message or "").strip():
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Ask the Tutor something")
+    try:
+        session = tutor.send(db, llm, user, course, cls, body.mode, body.message, new=body.new)
+    except tutor.NotPrepared as e:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(e)) from e
+    except LLMError as e:
+        db.rollback()
+        raise ai_unavailable(e) from e
+    return tutor.session_view(session, body.mode)
+
+
+@router.get("/tutor-notes")
+def tutor_notes(course_id: uuid.UUID, user: CurrentUser, db: DbSession) -> list[dict[str, Any]]:
+    return tutor.course_notes(db, user, get_owned_course(db, user, course_id))
