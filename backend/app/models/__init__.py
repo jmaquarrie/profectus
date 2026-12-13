@@ -15,7 +15,13 @@ from app.models.course import (
     Topic,
     TopicMap,
 )
-from app.models.engagement import Checkin, EngagementEvent, JournalEntry, WeeklyTarget
+from app.models.engagement import (
+    Checkin,
+    EngagementEvent,
+    JournalEntry,
+    OutboundEmail,
+    WeeklyTarget,
+)
 from app.models.learner import LearnerProfile, User
 from app.models.practice import Attempt, GateExam, Item, Mistake, ReviewCard
 from app.models.provenance import (
@@ -57,6 +63,7 @@ __all__ = [
     "Milestone",
     "Mistake",
     "Objective",
+    "OutboundEmail",
     "ResearchLog",
     "ReviewCard",
     "StagingDraft",

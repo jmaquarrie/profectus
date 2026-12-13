@@ -9,7 +9,7 @@ from app.auth.deps import CurrentUser, DbSession
 from app.domain.kickoff import KickoffCapture, current_step, missing_fields
 from app.llm.deps import Llm
 from app.llm.types import LLMError
-from app.models import Course
+from app.models import Course, User
 from app.models.enums import DraftStatus
 from app.schemas.courses import (
     AcceptPlan,
@@ -23,6 +23,7 @@ from app.schemas.courses import (
 from app.services import diagnostic as diagnostic_service
 from app.services import discovery as discovery_service
 from app.services import kickoff as kickoff_service
+from app.services import lessons
 from app.services import planning as planning_service
 from app.services.courses import (
     Stage,
@@ -41,6 +42,7 @@ router = APIRouter(prefix="/courses", tags=["courses"])
 
 
 def _detail(db: DbSession, course: Course) -> CourseDetail:
+    owner = db.get(User, course.user_id)
     kickoff = latest_kickoff(db, course.id)
     state = None
     if kickoff is not None:
@@ -62,6 +64,7 @@ def _detail(db: DbSession, course: Course) -> CourseDetail:
         skill_type=course.skill_type.value if course.skill_type else None,
         settings=course.settings,
         kickoff=state,
+        today=lessons.today_view(db, owner, course) if owner else None,
         **course_extras(db, course),
     )
 

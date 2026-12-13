@@ -31,6 +31,7 @@ class CourseDetail(CourseSummary):
     diagnostic: dict[str, Any] | None = None
     plan: dict[str, Any] | None = None
     milestone: dict[str, Any] | None = None
+    today: dict[str, Any] | None = None
 
 
 class MessageIn(BaseModel):

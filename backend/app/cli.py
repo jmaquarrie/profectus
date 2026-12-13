@@ -4,6 +4,8 @@ profectus create-user --email you@example.com --name "Your Name"
 profectus create-agent-token --agent scout
 profectus list-agent-tokens
 profectus revoke-agent-token <id>
+profectus prepare-classes            # nightly: keep the next few classes ready
+profectus send-morning-email         # daily: the Coach's morning email
 """
 
 from __future__ import annotations
@@ -11,6 +13,7 @@ from __future__ import annotations
 import argparse
 import getpass
 import sys
+from typing import TYPE_CHECKING
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -21,6 +24,9 @@ from app.config import get_settings
 from app.db.session import make_engine, make_session_factory
 from app.logging import configure_logging
 from app.models.auth import AgentToken
+
+if TYPE_CHECKING:
+    from app.llm.client import LLMClient
 
 
 def _session() -> Session:
@@ -99,6 +105,29 @@ def cmd_llm_ping(_: argparse.Namespace) -> int:
     return 0
 
 
+def _llm_and_session() -> tuple[LLMClient, Session]:
+    from app.llm.client import DbCallRecorder, build_llm_client
+
+    settings = get_settings()
+    factory = make_session_factory(make_engine(settings.database_url))
+    return build_llm_client(settings, recorder=DbCallRecorder(factory)), factory()
+
+
+def cmd_prepare_classes(args: argparse.Namespace) -> int:
+    from app.services.class_prep import prepare_upcoming
+
+    llm, db = _llm_and_session()
+    with db:
+        out = prepare_upcoming(db, llm, get_settings(), window=args.window)
+    for title in out["prepared"]:
+        print(f"prepared: {title}")
+    for line in out["failed"]:
+        print(f"FAILED: {line}", file=sys.stderr)
+    if not out["prepared"] and not out["failed"]:
+        print("Nothing to prepare: the next classes are ready.")
+    return 1 if out["failed"] else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="profectus")
     sub = p.add_subparsers(dest="command", required=True)
@@ -124,6 +153,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("llm-ping", help="Check the app → Hermes → Claude route").set_defaults(
         func=cmd_llm_ping
     )
+    pc = sub.add_parser("prepare-classes", help="Prepare the next classes of every active course")
+    pc.add_argument("--window", type=int, help="How many upcoming classes to keep ready")
+    pc.set_defaults(func=cmd_prepare_classes)
     return p
 
 

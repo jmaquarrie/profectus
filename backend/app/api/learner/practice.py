@@ -1,0 +1,160 @@
+"""Daily practice: classes, answers, reviews, mistakes, homework, journal, Library."""
+
+from __future__ import annotations
+
+import uuid
+from typing import Any, Literal
+
+from fastapi import APIRouter, HTTPException, Request, status
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+
+from app.auth.deps import CurrentUser, DbSession
+from app.llm.deps import Llm
+from app.llm.types import LLMError
+from app.models import JournalEntry
+from app.models.enums import HomeworkStatus
+from app.services import class_prep, lessons, practice
+from app.services.courses import ai_unavailable, get_owned_course
+
+router = APIRouter(prefix="/courses/{course_id}", tags=["practice"])
+
+
+class AnswerIn(BaseModel):
+    response: Any = Field(
+        description="Option index, number, true/false for a flashcard, or null for 'I don't know'"
+    )
+    source: Literal["warm_up", "activity", "check", "review"]
+    class_id: uuid.UUID | None = None
+    duration_s: int | None = Field(default=None, ge=0, le=36000)
+
+
+class HomeworkUpdate(BaseModel):
+    status: HomeworkStatus
+
+
+class JournalIn(BaseModel):
+    prompt: str | None = Field(default=None, max_length=1000)
+    body: str = Field(min_length=1, max_length=20000)
+
+
+@router.get("/classes/{class_id}")
+def get_class(
+    course_id: uuid.UUID, class_id: uuid.UUID, user: CurrentUser, db: DbSession
+) -> dict[str, Any]:
+    course = get_owned_course(db, user, course_id)
+    return lessons.class_view(db, user, course, practice.get_class(db, course, class_id))
+
+
+@router.post("/classes/{class_id}/prepare")
+def prepare_class(
+    course_id: uuid.UUID,
+    class_id: uuid.UUID,
+    request: Request,
+    user: CurrentUser,
+    db: DbSession,
+    llm: Llm,
+) -> dict[str, Any]:
+    """Have the Author and Examiner prepare this class now (takes a few minutes)."""
+    course = get_owned_course(db, user, course_id)
+    cls = practice.get_class(db, course, class_id)
+    try:
+        class_prep.prepare_class(db, llm, request.app.state.settings, cls.id)
+    except LLMError as e:
+        db.rollback()
+        raise ai_unavailable(e) from e
+    except class_prep.ContentRejected as e:
+        raise HTTPException(
+            status.HTTP_502_BAD_GATEWAY,
+            f"The class content didn't pass its checks after a retry, so nothing was added ({e}).",
+        ) from e
+    course = get_owned_course(db, user, course_id)
+    return lessons.class_view(db, user, course, practice.get_class(db, course, class_id))
+
+
+@router.post("/classes/{class_id}/complete")
+def complete_class(
+    course_id: uuid.UUID, class_id: uuid.UUID, request: Request, user: CurrentUser, db: DbSession
+) -> dict[str, Any]:
+    course = get_owned_course(db, user, course_id)
+    cls = practice.get_class(db, course, class_id)
+    practice.complete_class(db, request.app.state.settings, user, course, cls)
+    return lessons.class_view(db, user, course, cls)
+
+
+@router.post("/items/{item_id}/answer")
+def answer_item(
+    course_id: uuid.UUID, item_id: uuid.UUID, body: AnswerIn, user: CurrentUser, db: DbSession
+) -> dict[str, Any]:
+    course = get_owned_course(db, user, course_id)
+    item = practice.get_item(db, course, item_id)
+    if body.source != "review" and body.class_id is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "class_id is required")
+    if body.class_id is not None:
+        practice.get_class(db, course, body.class_id)
+    return practice.answer(
+        db, user, item, body.response, body.source, body.class_id, body.duration_s
+    )
+
+
+@router.get("/reviews")
+def reviews(course_id: uuid.UUID, user: CurrentUser, db: DbSession) -> dict[str, Any]:
+    course = get_owned_course(db, user, course_id)
+    ids = practice.due_reviews(db, user, course)
+    return {"items": practice.item_views(db, user, ids, "review", None), "due": len(ids)}
+
+
+@router.get("/mistakes")
+def mistakes(course_id: uuid.UUID, user: CurrentUser, db: DbSession) -> list[dict[str, Any]]:
+    return practice.mistakes(db, user, get_owned_course(db, user, course_id))
+
+
+@router.get("/library")
+def library(course_id: uuid.UUID, user: CurrentUser, db: DbSession) -> dict[str, Any]:
+    return lessons.library_view(db, get_owned_course(db, user, course_id))
+
+
+@router.patch("/homework/{homework_id}")
+def update_homework(
+    course_id: uuid.UUID,
+    homework_id: uuid.UUID,
+    body: HomeworkUpdate,
+    user: CurrentUser,
+    db: DbSession,
+) -> dict[str, Any]:
+    course = get_owned_course(db, user, course_id)
+    hw = practice.set_homework_status(db, course, homework_id, body.status)
+    return {"id": str(hw.id), "status": hw.status.value}
+
+
+@router.get("/journal")
+def journal(course_id: uuid.UUID, user: CurrentUser, db: DbSession) -> list[dict[str, Any]]:
+    course = get_owned_course(db, user, course_id)
+    rows = db.scalars(
+        select(JournalEntry)
+        .where(JournalEntry.course_id == course.id)
+        .order_by(JournalEntry.created_at.desc())
+    ).all()
+    return [
+        {
+            "id": str(e.id),
+            "prompt": e.prompt,
+            "body": e.body,
+            "created_at": e.created_at.isoformat(),
+        }
+        for e in rows
+    ]
+
+
+@router.post("/journal", status_code=status.HTTP_201_CREATED)
+def add_journal(
+    course_id: uuid.UUID, body: JournalIn, user: CurrentUser, db: DbSession
+) -> dict[str, Any]:
+    course = get_owned_course(db, user, course_id)
+    e = practice.add_journal_entry(db, user, course, body.prompt, body.body)
+    return {
+        "id": str(e.id),
+        "prompt": e.prompt,
+        "body": e.body,
+        "created_at": e.created_at.isoformat(),
+    }

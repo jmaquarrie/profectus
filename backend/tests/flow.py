@@ -143,3 +143,93 @@ def plan_reply(n_topics: int = 30, keys: list[str] | None = None, *, bloom: str 
 
 def topic_keys(client: TestClient, cid: str) -> list[str]:
     return [t["key"] for t in client.get(f"/api/courses/{cid}").json()["topic_map"]["topics"]]
+
+
+def through_plan(client: TestClient, fake: FakeProvider, n_topics: int = 30) -> str:
+    cid = through_diagnostic(client, fake)
+    fake.queue(plan_reply(n_topics, topic_keys(client, cid)))
+    draft = client.post(f"/api/courses/{cid}/plan", json={}).json()["plan"]["draft_id"]
+    r = client.post(f"/api/courses/{cid}/plan/accept", json={"draft_id": draft})
+    assert r.status_code == 200, r.text
+    return cid
+
+
+def material_reply(**overrides: object) -> str:
+    body: dict[str, object] = {
+        "summary": "What this class achieves.",
+        "sources": [
+            {"title": "Source one", "url": "https://example.org/one"},
+            {"title": "Source two", "url": "https://example.org/two"},
+        ],
+        "sections": [
+            {"heading": "The idea", "body": "A paragraph.\n- a point\n- **another**", "sources": [1]},
+            {"heading": "Why it matters", "body": "Another paragraph.", "sources": [1, 2]},
+        ],
+        "worked_example": {
+            "title": "A worked example",
+            "scenario": "You have {a} of one thing and {b} of another.",
+            "given": {"a": 120, "b": 30},
+            "steps": [
+                {"text": "Add them", "calc": "a + b", "name": "total", "decimals": 0},
+                {"text": "Find the share of the first", "calc": "a / total * 100", "unit": "%", "decimals": 1},
+            ],
+            "takeaway": "Shares come from the total.",
+        },
+        "activity": {
+            "asset_type_key": "quiz_mcq",
+            "title": "Practice",
+            "instructions": "Try these.",
+            "items": [
+                {
+                    "kind": "mcq",
+                    "objective": 1,
+                    "prompt": "Practice question one?",
+                    "options": ["Right", "Wrong"],
+                    "correct_index": 0,
+                    "misconceptions": [None, "Practice slip"],
+                    "explanation": "Because.",
+                },
+                {
+                    "kind": "numeric",
+                    "objective": 2,
+                    "prompt": "What is {x} times {y}?",
+                    "values": {"x": 12, "y": 4},
+                    "formula": "x * y",
+                    "decimals": 0,
+                    "explanation": "Multiply.",
+                },
+            ],
+        },
+        "homework": {"title": "Apply it", "instructions": "Use it on something real.", "due_in_days": 2},
+    }
+    body.update(overrides)
+    return json.dumps(body)
+
+
+def check_reply(n: int = 3) -> str:
+    items: list[dict[str, object]] = []
+    for i in range(n):
+        items.append(
+            {
+                "kind": "mcq",
+                "objective": 1 + i % 2,
+                "prompt": f"Check question {i + 1}?",
+                "options": ["Right", "Plausible", "Unlikely"],
+                "correct_index": 0,
+                "misconceptions": [None, f"Misconception {i + 1}", None],
+                "explanation": "Because.",
+            }
+        )
+    items.append(
+        {
+            "kind": "numeric",
+            "objective": 2,
+            "prompt": "Take {p} and add {q}.",
+            "values": {"p": 1000, "q": 234.5},
+            "formula": "p + q",
+            "decimals": 1,
+            "misconception": "Subtracted",
+            "explanation": "Add.",
+        }
+    )
+    return json.dumps({"items": items})

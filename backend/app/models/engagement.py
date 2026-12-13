@@ -55,3 +55,21 @@ class Checkin(Base, Timestamps):
     trigger: Mapped[CheckinTrigger] = str_enum(CheckinTrigger)
     ratings: Mapped[dict[str, Any]] = json_col()  # confidence, enjoyment, pace
     answers: Mapped[dict[str, Any]] = json_col()
+
+
+class OutboundEmail(Base, Timestamps):
+    """One row per email sent (or attempted); also stops a second send the same day."""
+
+    __tablename__ = "outbound_emails"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    user_id: Mapped[uuid.UUID] = fk("users.id")
+    kind: Mapped[str] = mapped_column(sa.String(32))  # morning
+    for_date: Mapped[date] = mapped_column(sa.Date)
+    subject: Mapped[str] = mapped_column(sa.String(300))
+    body: Mapped[str] = mapped_column(sa.Text)
+    status: Mapped[str] = mapped_column(sa.String(16))  # sent | failed | dry_run
+    error: Mapped[str | None] = mapped_column(sa.Text)
+    created_by: Mapped[str] = mapped_column(sa.String(64), server_default="system")
+
+    __table_args__ = (sa.UniqueConstraint("user_id", "kind", "for_date"),)

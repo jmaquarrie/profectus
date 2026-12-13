@@ -44,6 +44,8 @@ class Attempt(Base):
     correct: Mapped[bool | None] = mapped_column(sa.Boolean)
     score: Mapped[float | None] = mapped_column(sa.Float)
     duration_s: Mapped[int | None] = mapped_column(sa.Integer)
+    # where it was answered: warm_up | activity | check | review
+    source: Mapped[str | None] = mapped_column(sa.String(16))
     created_at: Mapped[datetime] = mapped_column(
         sa.DateTime(timezone=True), server_default=sa.func.now(), index=True
     )
@@ -70,6 +72,7 @@ class ReviewCard(Base, Timestamps):
         sa.CheckConstraint(
             "(item_id IS NULL) <> (objective_id IS NULL)", name="exactly_one_target"
         ),
+        sa.UniqueConstraint("user_id", "item_id"),
     )
 
 

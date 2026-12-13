@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.domain.diagnostic import public_items
+from app.domain.mastery import mean_mastery
 from app.models import (
     Course,
     CourseClass,
@@ -99,7 +100,12 @@ def milestone_view(db: Session, milestone: Milestone) -> dict[str, Any]:
     }
     for o in objectives:
         by_topic[o.topic_id]["objectives"].append(
-            {"statement": o.statement, "bloom_level": o.bloom_level.value}
+            {
+                "id": str(o.id),
+                "statement": o.statement,
+                "bloom_level": o.bloom_level.value,
+                "mastery_pct": o.mastery_pct,
+            }
         )
     for c in classes:
         by_topic[c.topic_id]["classes"].append(
@@ -107,6 +113,7 @@ def milestone_view(db: Session, milestone: Milestone) -> dict[str, Any]:
                 "id": str(c.id),
                 "title": c.title,
                 "status": c.status.value,
+                "prepared": c.current_version_id is not None,
                 "scheduled_for": c.scheduled_for.isoformat() if c.scheduled_for else None,
             }
         )
@@ -121,7 +128,13 @@ def milestone_view(db: Session, milestone: Milestone) -> dict[str, Any]:
         "forecast_date": milestone.forecast_date.isoformat() if milestone.forecast_date else None,
         "capstone_brief": gate.capstone_brief if gate else None,
         "topics": [
-            {"id": str(t.id), "title": t.title, "status": t.status.value, **by_topic[t.id]}
+            {
+                "id": str(t.id),
+                "title": t.title,
+                "status": t.status.value,
+                "mastery_pct": mean_mastery(o["mastery_pct"] for o in by_topic[t.id]["objectives"]),
+                **by_topic[t.id],
+            }
             for t in topics
         ],
         "classes_total": len(classes),
