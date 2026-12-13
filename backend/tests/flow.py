@@ -162,7 +162,11 @@ def material_reply(**overrides: object) -> str:
             {"title": "Source two", "url": "https://example.org/two"},
         ],
         "sections": [
-            {"heading": "The idea", "body": "A paragraph.\n- a point\n- **another**", "sources": [1]},
+            {
+                "heading": "The idea",
+                "body": "A paragraph.\n- a point\n- **another**",
+                "sources": [1],
+            },
             {"heading": "Why it matters", "body": "Another paragraph.", "sources": [1, 2]},
         ],
         "worked_example": {
@@ -171,7 +175,12 @@ def material_reply(**overrides: object) -> str:
             "given": {"a": 120, "b": 30},
             "steps": [
                 {"text": "Add them", "calc": "a + b", "name": "total", "decimals": 0},
-                {"text": "Find the share of the first", "calc": "a / total * 100", "unit": "%", "decimals": 1},
+                {
+                    "text": "Find the share of the first",
+                    "calc": "a / total * 100",
+                    "unit": "%",
+                    "decimals": 1,
+                },
             ],
             "takeaway": "Shares come from the total.",
         },
@@ -200,7 +209,11 @@ def material_reply(**overrides: object) -> str:
                 },
             ],
         },
-        "homework": {"title": "Apply it", "instructions": "Use it on something real.", "due_in_days": 2},
+        "homework": {
+            "title": "Apply it",
+            "instructions": "Use it on something real.",
+            "due_in_days": 2,
+        },
     }
     body.update(overrides)
     return json.dumps(body)

@@ -65,7 +65,9 @@ def test_prepare_class_author_then_examiner_staged_and_promoted(
     assert check[3]["prompt"] == "Take 1,000 and add 234.50."
     assert content["warm_up"] == []
 
-    draft = db.scalars(select(StagingDraft).where(StagingDraft.kind == DraftKind.class_version)).one()
+    draft = db.scalars(
+        select(StagingDraft).where(StagingDraft.kind == DraftKind.class_version)
+    ).one()
     assert draft.status == DraftStatus.promoted
     creators = dict(
         db.execute(select(Item.created_by, func.count()).group_by(Item.created_by)).all()
@@ -93,9 +95,15 @@ def test_bad_content_is_retried_then_rejected_without_promotion(
     r = learner.post(f"/api/courses/{cid}/classes/{cls['id']}/prepare")
     assert r.status_code == 502 and "cites no source" in r.json()["detail"]
     # The retry told the Author what was wrong.
-    assert [c.messages[-1].content.count("cites no source") for c in fake_llm.calls[-3:]] == [0, 1, 0]
+    assert [c.messages[-1].content.count("cites no source") for c in fake_llm.calls[-3:]] == [
+        0,
+        1,
+        0,
+    ]
     assert db.scalar(select(func.count(Item.id))) == 0
-    draft = db.scalars(select(StagingDraft).where(StagingDraft.kind == DraftKind.class_version)).one()
+    draft = db.scalars(
+        select(StagingDraft).where(StagingDraft.kind == DraftKind.class_version)
+    ).one()
     assert draft.status == DraftStatus.rejected
     assert learner.get(f"/api/courses/{cid}/classes/{cls['id']}").json()["content"] is None
 
@@ -189,9 +197,7 @@ def test_reviews_and_warm_up_bring_back_earlier_questions(
     learner.post(f"/api/courses/{cid}/classes/{cls['id']}/complete")
     # Make the card due now.
     card = db.scalars(select(ReviewCard)).one()
-    db.execute(
-        ReviewCard.__table__.update().where(ReviewCard.id == card.id).values(due=func.now())
-    )
+    db.execute(ReviewCard.__table__.update().where(ReviewCard.id == card.id).values(due=func.now()))
     db.commit()
 
     reviews = learner.get(f"/api/courses/{cid}/reviews").json()
@@ -213,7 +219,9 @@ def test_reviews_and_warm_up_bring_back_earlier_questions(
 
 def test_journal_entries(learner: TestClient, fake_llm: FakeProvider) -> None:
     cid = through_plan(learner, fake_llm)
-    r = learner.post(f"/api/courses/{cid}/journal", json={"prompt": "How's it going?", "body": "Well."})
+    r = learner.post(
+        f"/api/courses/{cid}/journal", json={"prompt": "How's it going?", "body": "Well."}
+    )
     assert r.status_code == 201
     assert [e["body"] for e in learner.get(f"/api/courses/{cid}/journal").json()] == ["Well."]
 
@@ -222,7 +230,7 @@ def test_prepare_upcoming_fills_the_window(
     learner: TestClient, fake_llm: FakeProvider, db: Session
 ) -> None:
     from app.config import Settings
-    from app.llm.client import LLMClient, ListRecorder
+    from app.llm.client import ListRecorder, LLMClient
     from app.services.class_prep import prepare_upcoming
 
     cid = through_plan(learner, fake_llm)

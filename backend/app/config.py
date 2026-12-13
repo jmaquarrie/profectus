@@ -70,6 +70,16 @@ class Settings(BaseSettings):
     hermes_timeout_s: float = 600.0
     llm_prices: dict[str, ModelPrice] = Field(default_factory=dict)
 
+    # Morning email over SMTP. With no smtp_host, `send-morning-email` only prints it.
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: SecretStr = SecretStr("")
+    smtp_security: Literal["starttls", "ssl", "none"] = "starttls"
+    email_from: str | None = None
+    # Public address of the web app, for links in emails (e.g. https://profectus.example.org).
+    app_url: str | None = None
+
     # Built SPA served by the API in production (web/dist). Unset in dev.
     web_dist_dir: Path | None = None
 

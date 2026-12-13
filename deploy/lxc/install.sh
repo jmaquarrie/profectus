@@ -63,9 +63,14 @@ sudo -u profectus -H bash -c "set -a; . $ENV_FILE; set +a; cd $APP_DIR/backend &
 
 echo "==> systemd"
 install -m 0644 "$APP_DIR/deploy/lxc/profectus-api.service" /etc/systemd/system/profectus-api.service
+for unit in profectus-prepare-classes profectus-morning-email; do
+  install -m 0644 "$APP_DIR/deploy/lxc/$unit.service" "/etc/systemd/system/$unit.service"
+  install -m 0644 "$APP_DIR/deploy/lxc/$unit.timer" "/etc/systemd/system/$unit.timer"
+done
 systemctl daemon-reload
 systemctl enable profectus-api
 systemctl restart profectus-api
+systemctl enable --now profectus-prepare-classes.timer profectus-morning-email.timer
 sleep 2
 curl -fsS http://127.0.0.1:8000/health && echo
 

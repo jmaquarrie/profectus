@@ -128,6 +128,26 @@ def cmd_prepare_classes(args: argparse.Namespace) -> int:
     return 1 if out["failed"] else 0
 
 
+def cmd_send_morning_email(args: argparse.Namespace) -> int:
+    from app.services.morning_email import send_morning_emails
+
+    llm, db = _llm_and_session()
+    settings = get_settings()
+    with db:
+        outcomes = send_morning_emails(
+            db, settings, None if args.no_coach else llm, dry_run=args.dry_run, force=args.force
+        )
+    if not outcomes:
+        print("No active courses: nothing to send.")
+    for o in outcomes:
+        if o.status == "dry_run":
+            note = "" if settings.smtp_host else " (SMTP not configured)"
+            print(f"--- {o.user}{note}\nSubject: {o.subject}\n\n{o.body}")
+        else:
+            print(f"{o.user}: {o.status}{f' ({o.error})' if o.error else ''}")
+    return 1 if any(o.status == "failed" for o in outcomes) else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="profectus")
     sub = p.add_subparsers(dest="command", required=True)
@@ -156,6 +176,11 @@ def build_parser() -> argparse.ArgumentParser:
     pc = sub.add_parser("prepare-classes", help="Prepare the next classes of every active course")
     pc.add_argument("--window", type=int, help="How many upcoming classes to keep ready")
     pc.set_defaults(func=cmd_prepare_classes)
+    me = sub.add_parser("send-morning-email", help="Send today's morning email (once a day)")
+    me.add_argument("--dry-run", action="store_true", help="Print it instead of sending")
+    me.add_argument("--force", action="store_true", help="Send even if already sent today")
+    me.add_argument("--no-coach", action="store_true", help="Skip the Coach's note (no Hermes)")
+    me.set_defaults(func=cmd_send_morning_email)
     return p
 
 

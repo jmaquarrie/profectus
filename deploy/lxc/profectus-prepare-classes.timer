@@ -1,0 +1,10 @@
+[Unit]
+Description=Nightly: keep the next few Profectus classes ready
+
+[Timer]
+# Local time of the LXC (set it with: timedatectl set-timezone Europe/London).
+OnCalendar=*-*-* 02:30
+Persistent=true
+
+[Install]
+WantedBy=timers.target

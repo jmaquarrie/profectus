@@ -1,0 +1,18 @@
+[Unit]
+Description=Profectus: send the morning email (Coach note via Hermes)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=profectus
+Group=profectus
+WorkingDirectory=/opt/profectus/backend
+EnvironmentFile=/etc/profectus/profectus.env
+ExecStart=/opt/profectus/backend/.venv/bin/profectus send-morning-email
+TimeoutStartSec=15min
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/profectus
