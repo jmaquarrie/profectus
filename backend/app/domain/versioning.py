@@ -244,5 +244,9 @@ def _check_versioned_updates(session: Session, *_: Any) -> None:
 
 
 def install_version_guard(target: sessionmaker[Session] | type[Session]) -> None:
-    if not event.contains(target, "before_flush", _check_versioned_updates):
-        event.listen(target, "before_flush", _check_versioned_updates)
+    # Marked on the target itself: event.contains() can report a stale registration
+    # when a garbage-collected factory's id() is reused, leaving the guard off.
+    if getattr(target, "_profectus_version_guard", False):
+        return
+    event.listen(target, "before_flush", _check_versioned_updates)
+    target._profectus_version_guard = True  # type: ignore[union-attr]
