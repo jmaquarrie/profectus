@@ -74,6 +74,14 @@ systemctl enable --now profectus-prepare-classes.timer profectus-morning-email.t
 sleep 2
 curl -fsS http://127.0.0.1:8000/health && echo
 
+echo "==> Hermes agents (one per Profectus role)"
+if id hermes >/dev/null 2>&1 && sudo -iu hermes bash -lc 'command -v hermes' >/dev/null 2>&1; then
+  "$APP_DIR/deploy/lxc/hermes-agents.sh" || echo "    Couldn't set up the Hermes agents; see README, 'Hermes agents per role'."
+else
+  echo "    Hermes isn't installed yet. Install it (README, 'Route AI through Hermes'), then run:"
+  echo "      $APP_DIR/deploy/lxc/hermes-agents.sh"
+fi
+
 # shellcheck disable=SC2016  # quotes below are literal text in the message
 cat <<MSG
 
@@ -82,7 +90,8 @@ ${FIRST_INSTALL:+
 Next steps (first install):
   1. Create your account:
        sudo -u profectus bash -c 'set -a; . $ENV_FILE; cd $APP_DIR/backend && .venv/bin/profectus create-user --email you@example.com --name "Your Name"'
-  2. Route AI through Hermes: deploy/lxc/README.md, section "Route AI through Hermes".
+  2. Route AI through Hermes: deploy/lxc/README.md, section "Route AI through Hermes"
+     (then deploy/lxc/hermes-agents.sh creates one Hermes agent per role).
   3. Point Nginx Proxy Manager at http://<this-lxc-ip>:8000 (README, "Nginx Proxy Manager").
 }
 MSG

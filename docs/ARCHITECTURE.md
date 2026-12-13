@@ -19,7 +19,7 @@ Browser ──┤ Nginx Proxy Manager → web (static SPA) + api (FastAPI)      
 - **web** — single-page app (React + Vite + TypeScript) built to static files and served by the api process.
 - **worker** — background job runner using `procrastinate` (Postgres-backed, no extra service), added when a job needs a queue (TTS, slide rendering). Until then, scheduled work (nightly class preparation, the morning email) runs as systemd timers calling the `profectus` CLI.
 - **Hermes agents** — external; scheduled by Hermes. They read context and submit drafts only via the agent API.
-- **LLM access** — all AI goes through Hermes. `app/llm/` has a provider interface whose implementation calls Hermes' OpenAI-compatible API server (`POST /v1/chat/completions`) synchronously at request time for live features (Tutor, kickoff chat, Examiner marking). Scheduled pipelines run as Hermes scheduled tasks against the agent API. The app never calls the Claude API directly.
+- **LLM access** — all AI goes through Hermes. `app/llm/` has a provider interface whose implementation calls Hermes' OpenAI-compatible API server (`POST /v1/chat/completions`) synchronously at request time for live features (Tutor, kickoff chat, Examiner marking). Scheduled pipelines run as Hermes scheduled tasks against the agent API. The app never calls the Claude API directly. Each prompt names its role (guide, scout, architect, author, examiner, tutor, coach); each role's requests go to the Hermes agent chosen for it in Settings → AI agents (default `profectus-<role>`, created by `deploy/lxc/hermes-agents.sh`), at `/p/<agent>/v1/...` with that agent's own key. Separate agents keep separate memory and tools, which backs up the Author/Examiner separation of duties.
 
 ## Proposed repo layout
 

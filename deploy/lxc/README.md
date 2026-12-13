@@ -94,11 +94,58 @@ sudo -u profectus bash -c 'set -a; . /etc/profectus/profectus.env; cd /opt/profe
 ```
 
 Every call (from the app or `llm-ping`) is logged to the `llm_calls` table
-with tokens, latency and outcome.
+with tokens, latency, outcome and the agent that answered.
+
+**e. Hermes agents per role.** Profectus has seven roles: Kickoff guide, Scout,
+Architect, Author, Examiner, Tutor and Coach. Each sends its requests to its own
+Hermes agent (Hermes used to call these profiles), so each role has its own
+memory and tools. The Examiner never shares memory with the Author, and only
+the Scout and the Author get web tools. As root:
+
+```bash
+/opt/profectus/deploy/lxc/hermes-agents.sh
+```
+
+`install.sh` runs this for you when Hermes is already installed. It:
+
+- creates `profectus-guide`, `profectus-scout`, … `profectus-coach` with
+  `hermes profile create`. Each one inherits your default agent's provider
+  credentials and model, has no bundled skills, and has a `SOUL.md` describing
+  its role;
+- turns off the tools each role doesn't need (`agent.disabled_toolsets`),
+  including memory, so every answer depends only on what Profectus sends;
+- gives each agent its own `API_SERVER_KEY` and turns on the gateway's
+  multi-agent routing (`gateway.multiplex_profiles`). One gateway on
+  `127.0.0.1:8642` then serves the default agent at `/v1` and each named agent
+  at `/p/<name>/v1`;
+- writes every agent's key to `/etc/profectus/hermes-agents.json` (root:profectus
+  0640). Your other Hermes agents are included if they already have an API key;
+  add `--enable-existing` to give them one;
+- restarts the gateway and runs `profectus llm-ping --all`, which sends one
+  request to each role's agent.
+
+It is safe to re-run: existing agents keep their settings and keys. Re-run it
+after you create another agent in Hermes, so the new agent appears in Profectus.
+
+Then open **Settings → AI agents** in Profectus to:
+
+- see every registered agent and whether it answers;
+- choose the agent for each role. A new choice applies to the next request;
+  nothing needs restarting;
+- choose each role's model: Profectus' tier model (light, mid or strong
+  Claude, sent with every request) or the agent's own model.
+
+Check what an agent can use with
+`sudo -iu hermes hermes -p profectus-author tools --summary`.
 
 Troubleshooting:
 - `Connection refused`: the gateway isn't running or `API_SERVER_ENABLED` isn't set.
-- `HTTP 401`: the two keys differ.
+- `HTTP 401`: the two keys differ. For a named agent, re-run `hermes-agents.sh`:
+  each agent has its own key, and Hermes rejects the default key on `/p/<name>/`.
+- `No key for Hermes agent '…'`: that agent isn't in `hermes-agents.json`.
+  Re-run `hermes-agents.sh`, or choose another agent in Settings.
+- An agent shows "Not answering" in Settings: the gateway isn't serving it yet.
+  Check `sudo -iu hermes hermes gateway status`, which lists the agents it serves.
 - Wrong model used: Hermes honours a per-request model only when a provider is
   named. Profectus always sends one, so check `PROFECTUS_HERMES_PROVIDER`
   matches `hermes model`.
@@ -179,6 +226,7 @@ keep `PROFECTUS_SESSION_HTTPS_ONLY=true`, and restart `profectus-api`.
 | File | Purpose |
 | --- | --- |
 | `install.sh` | Install/update on Debian (idempotent) |
+| `hermes-agents.sh` | Create one Hermes agent per role and register agent keys (idempotent) |
 | `profectus.env.example` | All settings, copied to `/etc/profectus/profectus.env` |
 | `profectus-api.service` | API + web app (runs migrations on start) |
 | `profectus-prepare-classes.{service,timer}` | Nightly class preparation |
