@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-from pathlib import Path
-
 import os
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
