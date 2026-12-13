@@ -41,6 +41,19 @@ HERMES_HOME_DIR="$(getent passwd "$HERMES_USER" | cut -d: -f6)/.hermes"
 hermes() { sudo -iu "$HERMES_USER" hermes "$@"; }
 hermes --version >/dev/null 2>&1 || { echo "'hermes' isn't on $HERMES_USER's PATH." >&2; exit 1; }
 
+echo "==> $(hermes --version 2>/dev/null | head -n1)"
+# Check what this Hermes supports instead of assuming a version.
+hermes profile --help >/dev/null 2>&1 || {
+  echo "This Hermes has no 'hermes profile' command (named agents). Run 'sudo -iu $HERMES_USER hermes update'," >&2
+  echo "or leave every role on the default agent: Profectus works without this script." >&2
+  exit 1
+}
+CREATE_HELP="$(hermes profile create --help 2>&1 || true)"
+CREATE_FLAGS=()
+grep -q -- '--no-skills' <<< "$CREATE_HELP" && CREATE_FLAGS+=(--no-skills)
+HAS_DESCRIPTION=0
+grep -q -- '--description' <<< "$CREATE_HELP" && HAS_DESCRIPTION=1
+
 # role|description|needs web (1/0)
 ROLES=(
   "guide|Profectus kickoff guide: talks a learner through starting a new course and captures their goals, time and preferences.|0"
@@ -96,7 +109,11 @@ for entry in "${ROLES[@]}"; do
   if grep -qx "$agent" <<< "$existing"; then
     echo "    $agent: exists"
   else
-    hermes profile create "$agent" --description "$desc" --no-skills >/dev/null
+    if [[ $HAS_DESCRIPTION == 1 ]]; then
+      hermes profile create "$agent" --description "$desc" "${CREATE_FLAGS[@]}" >/dev/null
+    else
+      hermes profile create "$agent" "${CREATE_FLAGS[@]}" >/dev/null
+    fi
     echo "    $agent: created"
   fi
   home="$(home_of "$agent")"
@@ -147,6 +164,30 @@ if [[ $RESTART == 1 ]]; then
     hermes gateway restart || echo "    Restart Hermes' gateway yourself so it serves the new agents."
   fi
   sleep 5
+fi
+
+echo "==> Checking the gateway serves each agent (GET /p/<name>/v1/models)"
+BASE="$(env_get "$ENV_FILE" PROFECTUS_HERMES_BASE_URL)"; BASE="${BASE:-http://127.0.0.1:8642/v1}"; ROOT="${BASE%/v1}"
+ROUTING_OK=1
+for agent in "${!KEYS[@]}"; do
+  code="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${KEYS[$agent]}" "$ROOT/p/$agent/v1/models" || true)"
+  case "$code" in
+    200) echo "    $agent: OK" ;;
+    401|403) echo "    $agent: key rejected (HTTP $code)"; ROUTING_OK=0 ;;
+    404) echo "    $agent: not served (HTTP 404)"; ROUTING_OK=0 ;;
+    000) echo "    $agent: gateway not answering at $ROOT"; ROUTING_OK=0 ;;
+    *) echo "    $agent: HTTP $code"; ROUTING_OK=0 ;;
+  esac
+done
+if [[ $ROUTING_OK == 0 ]]; then
+  cat <<'MSG'
+    Some agents aren't reachable yet. Check, in order:
+      - the gateway has had time to pick them up (it rescans every 30 s); re-run in a minute;
+      - `sudo -iu hermes hermes gateway status` lists them as served;
+      - this Hermes serves named agents at /p/<name>/ (multi-agent routing). If every
+        agent is "not served", update Hermes (`sudo -iu hermes hermes update`) or keep
+        every role on the default agent in Settings: Profectus works either way.
+MSG
 fi
 
 echo "==> Checking each role's agent"

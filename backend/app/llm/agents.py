@@ -137,6 +137,13 @@ def probe(
         return AgentStatus(name, "offline", detail=f"{e.__class__.__name__}: {e}"[:200])
     if r.status_code in (401, 403):
         return AgentStatus(name, "unauthorised", detail="Hermes rejected the key")
+    if r.status_code == 404:
+        return AgentStatus(
+            name,
+            "error",
+            detail="Hermes isn't serving this agent (HTTP 404). Check `hermes gateway status`; "
+            "your Hermes may need updating for multi-agent routing",
+        )
     if r.status_code >= 400:
         return AgentStatus(name, "error", detail=f"HTTP {r.status_code}")
     try:

@@ -124,6 +124,12 @@ the Scout and the Author get web tools. As root:
 - restarts the gateway and runs `profectus llm-ping --all`, which sends one
   request to each role's agent.
 
+It checks what your Hermes version supports rather than assuming one: agents
+(`hermes profile`), the `--description` and `--no-skills` options, and whether the
+gateway serves each agent at `/p/<name>/v1`. It reports anything missing. If your
+Hermes can't serve named agents, update it (`sudo -iu hermes hermes update`) or
+leave every role on the default agent: Profectus works either way.
+
 It is safe to re-run: existing agents keep their settings and keys. Re-run it
 after you create another agent in Hermes, so the new agent appears in Profectus.
 
