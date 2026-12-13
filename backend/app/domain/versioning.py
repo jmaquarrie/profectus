@@ -26,6 +26,8 @@ from app.models.course import ClassVersion, CourseClass, Milestone, Topic
 from app.models.provenance import ChangelogEntry
 
 _BOOKKEEPING = frozenset({"version", "created_by", "reason", "updated_at", "created_at"})
+# Figures derived from the learner's attempts, recomputed by code; not authored content.
+COMPUTED = frozenset({"mastery_pct"})
 
 
 class VersioningError(RuntimeError):
@@ -152,8 +154,12 @@ def apply_change(
     reason: str,
     summary: str | None = None,
     course_id: uuid.UUID | None = None,
+    log: bool = True,
 ) -> ChangelogEntry | None:
-    """Apply field changes as a new version. Returns None if nothing changed."""
+    """Apply field changes as a new version. Returns None if nothing changed.
+
+    log=False still versions the row (actor and reason) but skips the changelog:
+    for routine progress such as a class being completed."""
     reason, actor = require_reason(reason), require_actor(actor)
     diff = diff_fields(obj, changes)
     if not diff:
@@ -164,6 +170,8 @@ def apply_change(
     obj.created_by = actor
     obj.reason = reason
     db.flush()
+    if not log:
+        return None
     return record_change(
         db,
         summary=summary or summarise_diff(obj, diff),
@@ -224,7 +232,7 @@ def _check_versioned_updates(session: Session, *_: Any) -> None:
             continue
         state = inspect(obj)
         changed = {a.key for a in state.attrs if a.history.has_changes()}
-        if not changed - _BOOKKEEPING:
+        if not changed - _BOOKKEEPING - COMPUTED:
             continue
         if "version" not in changed:
             raise VersioningError(
