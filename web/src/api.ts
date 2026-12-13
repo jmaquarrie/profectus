@@ -182,6 +182,46 @@ export type LibraryView = {
   cited: { title: string; url: string; classes: string[] }[];
   homework: HomeworkItem[];
 };
+export type TutorMode = "ask" | "teach_back";
+export type TutorNote = { kind: "gap" | "misconception" | "strength"; note: string; at?: string };
+export type TutorSession = { id: string | null; mode: TutorMode; transcript: Message[]; notes: TutorNote[] };
+export type CourseTutorNote = TutorNote & { class_title: string; mode: TutorMode };
+export type Criterion = { name: string; descriptor: string; points: number };
+export type CriterionMark = { criterion: string; points: number; max: number; comment: string };
+export type WrittenMark = { criteria: CriterionMark[]; points: number; max: number; summary: string };
+export type ExamItemResult = {
+  id: string;
+  response: unknown;
+  correct: boolean;
+  correct_index?: number;
+  display?: string;
+  explanation?: string;
+};
+export type GateView = {
+  milestone_order: number;
+  milestone_status: string;
+  mastery_pct: number;
+  threshold: number;
+  unlocked: boolean;
+  capstone_brief: string | null;
+  capstone_rubric: Criterion[] | null;
+  capstone: (WrittenMark & { score: number; passed: boolean; submission: string; submitted_at: string }) | null;
+  exam: {
+    id: string;
+    status: string;
+    items: { id: string; kind: "mcq" | "numeric"; prompt: string; options?: string[]; unit?: string | null }[];
+    written: { id: string; prompt: string; criteria: Criterion[] }[];
+    result: {
+      score: number;
+      passed: boolean;
+      right: number;
+      total: number;
+      items: ExamItemResult[];
+      written: (WrittenMark & { id: string; answer: string })[];
+      sat_at: string;
+    } | null;
+  } | null;
+};
 export type CourseDetail = CourseSummary & {
   goal: string | null;
   definition_of_done: string | null;
@@ -232,6 +272,16 @@ export const api = {
   journal: (courseId: string) => request<JournalEntry[]>(`/api/courses/${courseId}/journal`),
   addJournal: (courseId: string, body: { prompt?: string | null; body: string }) =>
     post<JournalEntry>(`/api/courses/${courseId}/journal`, body),
+  tutor: (courseId: string, classId: string, mode: TutorMode) =>
+    request<TutorSession>(`/api/courses/${courseId}/classes/${classId}/tutor?mode=${mode}`),
+  sendTutor: (courseId: string, classId: string, body: { mode: TutorMode; message?: string; new?: boolean }) =>
+    post<TutorSession>(`/api/courses/${courseId}/classes/${classId}/tutor`, body),
+  tutorNotes: (courseId: string) => request<CourseTutorNote[]>(`/api/courses/${courseId}/tutor-notes`),
+  gate: (courseId: string) => request<GateView>(`/api/courses/${courseId}/gate`),
+  setExam: (courseId: string) => post<GateView>(`/api/courses/${courseId}/gate/exam`),
+  sitExam: (courseId: string, answers: Record<string, unknown>, written: Record<string, string>) =>
+    post<GateView>(`/api/courses/${courseId}/gate/exam/answers`, { answers, written }),
+  submitCapstone: (courseId: string, text: string) => post<GateView>(`/api/courses/${courseId}/gate/capstone`, { text }),
   login: (email: string, password: string) =>
     request<User>("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
   logout: () => request<void>("/api/auth/logout", { method: "POST" }),

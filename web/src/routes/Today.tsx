@@ -68,6 +68,9 @@ export function Today() {
             <div className="muted small">Forecast at current pace</div>
             <div className="big">Gate by {formatDate(ms.forecast_date, { day: "numeric", month: "short" })}</div>
             {ms.capstone_brief && <div className="muted small clamp">Capstone: {ms.capstone_brief}</div>}
+            <Link className="small" to={`/courses/${course!.id}/gate`}>
+              {ms.status === "passed" ? "Milestone passed: see results" : ms.mastery_pct >= 0.85 ? "Gate unlocked: take the exam" : "About the gate"}
+            </Link>
           </div>
         </section>
       ) : (

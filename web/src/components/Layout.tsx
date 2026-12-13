@@ -7,6 +7,7 @@ const NAV = [
   { to: "/kickoff", label: "New course" },
   { to: "/class", label: "Lessons" },
   { to: "/skill-tree", label: "Skill tree" },
+  { to: "/gate", label: "Gate" },
   { to: "/journal", label: "Journal" },
   { to: "/library", label: "Library" },
 ];

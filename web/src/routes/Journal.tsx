@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { api, type JournalEntry, type Mistake } from "../api";
+import { api, type CourseTutorNote, type JournalEntry, type Mistake } from "../api";
 import { Card, Empty, PageHeader } from "../components/Page";
 import { ErrorNote } from "../components/Working";
 import { formatDate } from "../courses";
@@ -25,11 +25,13 @@ export function Journal() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showResolved, setShowResolved] = useState(false);
+  const [notes, setNotes] = useState<CourseTutorNote[]>([]);
 
   useEffect(() => {
     if (!course) return;
     api.journal(course.id).then(setEntries, (e) => setError(e.message));
     api.mistakes(course.id).then(setMistakes, (e) => setError(e.message));
+    api.tutorNotes(course.id).then(setNotes, (e) => setError(e.message));
   }, [course]);
 
   async function save(e: FormEvent) {
@@ -107,6 +109,23 @@ export function Journal() {
                 </ul>
               </div>
             ))
+          )}
+        </Card>
+        <Card title="Noticed by the Tutor" subtitle="Gaps, misconceptions and strengths spotted in Ask and Teach-back conversations">
+          {notes.length === 0 ? (
+            <Empty>Explain an idea in Teach-back mode beside any class, and what the Tutor notices will collect here.</Empty>
+          ) : (
+            <ul className="tutor-notes">
+              {notes.map((n, i) => (
+                <li key={i}>
+                  <span className={`tag ${n.kind}`}>{n.kind}</span> {n.note}
+                  <div className="muted small">
+                    {n.class_title} · {n.mode === "teach_back" ? "Teach-back" : "Ask"}
+                    {n.at ? ` · ${formatDate(n.at)}` : ""}
+                  </div>
+                </li>
+              ))}
+            </ul>
           )}
         </Card>
       </div>

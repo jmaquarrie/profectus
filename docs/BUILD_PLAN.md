@@ -59,6 +59,19 @@ Not yet: rescheduling missed classes (Phase 4), the Auditor (Phase 5).
 ## Phase 3 — Tutor and Examiner
 Live tutor with teach-back mode; Examiner-run gate exam with 85% threshold and capstone marking by rubric.
 
+Status: built. The Tutor sits beside each class (`/api/courses/{id}/classes/{class}/tutor`):
+Ask mode answers Socratically from the class material; Teach-back mode plays a curious
+newcomer and logs gaps, misconceptions and strengths, which collect in the Journal. The
+Tutor sees the material but never the Examiner's check. Missed classes are moved to the
+next study days automatically, with one changelog entry and an updated gate forecast.
+The gate (`/api/courses/{id}/gate`) unlocks at the mastery threshold: the Examiner sets
+the exam from the objectives only (every topic covered, checked by code, one retry),
+questions are marked by code, written answers and the capstone are marked criterion by
+criterion against a rubric fixed when the exam was set, and totals are computed by code.
+Both parts at 85% or above pass the milestone (versioned, in the changelog). A failed exam
+can be retaken with a new paper; a capstone can be resubmitted. Building the next milestone
+after a pass is Phase 7.
+
 ## Phase 4 — Targets, engagement, reflection
 Capacity-based weekly plan, engagement tracking, weekly recalibration, journal prompts, periodic check-ins.
 

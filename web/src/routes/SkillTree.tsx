@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { LEVEL_LABEL } from "../courses";
 import { Card, Empty, PageHeader } from "../components/Page";
 import { useCurrentCourse } from "../useCurrentCourse";
@@ -37,7 +38,8 @@ export function SkillTree() {
                 </li>
               ))}
               <li className="gate">
-                <span className="dot locked" /> Gate: exam + capstone
+                <span className={`dot ${ms.status === "passed" ? "mastered" : ms.mastery_pct >= 0.85 ? "progress" : "locked"}`} />{" "}
+                <Link to={`/courses/${course!.id}/gate`}>Gate: exam + capstone</Link>
               </li>
             </ul>
           ) : (

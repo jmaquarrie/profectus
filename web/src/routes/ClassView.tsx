@@ -4,6 +4,7 @@ import { api, type AnswerResult, type ClassDetail, type QuestionItem } from "../
 import { formatDate, useCourses } from "../courses";
 import { Card, Empty, PageHeader } from "../components/Page";
 import { Question, RichText, score } from "../components/practice";
+import { TutorPanel } from "../components/Tutor";
 import { ErrorNote, Working } from "../components/Working";
 import { useCurrentCourse } from "../useCurrentCourse";
 
@@ -231,9 +232,7 @@ export function ClassView() {
                 ))}
               </ol>
             </Card>
-            <Card title="Tutor">
-              <Empty>Ask questions or switch to teach-back mode: coming in the next phase.</Empty>
-            </Card>
+            <TutorPanel courseId={courseId} classId={classId} />
           </aside>
         </div>
       )}

@@ -6,6 +6,7 @@ import { Layout } from "./components/Layout";
 import { CoursesProvider } from "./courses";
 import { CourseSetup } from "./routes/CourseSetup";
 import { ClassView, NextClass } from "./routes/ClassView";
+import { CurrentGate, Gate } from "./routes/Gate";
 import { Journal } from "./routes/Journal";
 import { Kickoff } from "./routes/Kickoff";
 import { Library } from "./routes/Library";
@@ -38,6 +39,8 @@ createRoot(document.getElementById("root")!).render(
             <Route path="class" element={<NextClass />} />
             <Route path="courses/:courseId/classes/:classId" element={<ClassView />} />
             <Route path="courses/:courseId/reviews" element={<Reviews />} />
+            <Route path="gate" element={<CurrentGate />} />
+            <Route path="courses/:courseId/gate" element={<Gate />} />
             <Route path="skill-tree" element={<SkillTree />} />
             <Route path="library" element={<Library />} />
             <Route path="journal" element={<Journal />} />
