@@ -52,3 +52,23 @@ def forecast_gate_date(class_dates: list[date]) -> date | None:
 
 def week_start(day: date) -> date:
     return day - timedelta(days=day.weekday())
+
+
+def reschedule_overdue(
+    pending: list[date | None],
+    today: date,
+    days_per_week: int,
+    per_class_sessions: int = 1,
+    *,
+    studied_today: bool = False,
+) -> list[date] | None:
+    """New dates for the unfinished classes (in teaching order) if any is overdue.
+
+    Missed classes are not dropped or doubled up: the remaining plan slides along
+    onto the next study days, from today (or tomorrow if a class was already
+    done today). Returns None when nothing is overdue.
+    """
+    if not any(d is not None and d < today for d in pending):
+        return None
+    start = today + timedelta(days=1) if studied_today else today
+    return schedule_classes(len(pending), start, days_per_week, per_class_sessions)

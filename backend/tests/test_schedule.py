@@ -49,3 +49,19 @@ def test_starting_mid_week() -> None:
     wed = date(2026, 12, 9)
     assert schedule_classes(2, wed, 3) == [wed, date(2026, 12, 11)]
     assert week_start(wed) == MON
+
+
+def test_reschedule_overdue_slides_the_plan_along() -> None:
+    from app.domain.schedule import reschedule_overdue
+
+    wed, thu, fri = date(2026, 12, 9), date(2026, 12, 10), date(2026, 12, 11)
+    sun, mon = date(2026, 12, 13), date(2026, 12, 14)
+    pending = [wed, fri, mon]
+    # Nothing overdue on Wednesday itself.
+    assert reschedule_overdue(pending, wed, 3) is None
+    # On Sunday (not a study day for 3 a week), everything moves from Monday.
+    assert reschedule_overdue(pending, sun, 3) == [mon, date(2026, 12, 16), date(2026, 12, 18)]
+    # Done one today already: start tomorrow.
+    assert reschedule_overdue([wed, fri], thu, 7, studied_today=True) == [fri, date(2026, 12, 12)]
+    # Two sessions per class keep their spacing.
+    assert reschedule_overdue([wed, fri], fri, 5, 2) == [fri, date(2026, 12, 15)]

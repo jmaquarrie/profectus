@@ -36,6 +36,8 @@ from app.services.courses import (
     pending_plan,
     require_stage,
 )
+from app.services.practice import user_today
+from app.services.rescheduling import reschedule_missed
 from app.services.views import course_extras
 
 router = APIRouter(prefix="/courses", tags=["courses"])
@@ -89,8 +91,13 @@ def create_course(user: CurrentUser, db: DbSession) -> CourseDetail:
 
 
 @router.get("/{course_id}", response_model=CourseDetail)
-def get_course(course_id: uuid.UUID, user: CurrentUser, db: DbSession) -> CourseDetail:
-    return _detail(db, get_owned_course(db, user, course_id))
+def get_course(
+    course_id: uuid.UUID, request: Request, user: CurrentUser, db: DbSession
+) -> CourseDetail:
+    course = get_owned_course(db, user, course_id)
+    # Missed classes slide along to the next study days (with a changelog entry).
+    reschedule_missed(db, request.app.state.settings, course, user_today(user))
+    return _detail(db, course)
 
 
 @router.post("/{course_id}/kickoff/messages", response_model=CourseDetail)

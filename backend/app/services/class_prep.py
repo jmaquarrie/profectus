@@ -349,6 +349,9 @@ def prepare_upcoming(
 ) -> dict[str, list[str]]:
     """Keep the rolling window of classes ready for every active course (nightly)."""
     window = window or settings.generation_window_size
+    from app.services.rescheduling import reschedule_all
+
+    reschedule_all(db, settings)  # date the window correctly before preparing it
     done: list[str] = []
     failed: list[str] = []
     course_ids = db.scalars(select(Course.id).where(Course.status == CourseStatus.active)).all()

@@ -244,3 +244,46 @@ def test_prepare_upcoming_fills_the_window(
     assert len(prepared) == 3
     # Running again does nothing new.
     assert prepare_upcoming(db, llm, settings, window=3)["prepared"] == []
+
+
+def test_missed_classes_move_along_with_a_changelog_entry(
+    learner: TestClient, fake_llm: FakeProvider, db: Session
+) -> None:
+    from datetime import timedelta
+
+    from app.models import CourseClass, Milestone
+
+    cid = through_plan(learner, fake_llm)
+    before = learner.get(f"/api/courses/{cid}").json()
+    first_id = before["today"]["next_class"]["id"]
+    old_gate = before["milestone"]["forecast_date"]
+    # Pretend the plan started a fortnight ago and nothing was done.
+    db.execute(
+        CourseClass.__table__.update().values(
+            scheduled_for=CourseClass.scheduled_for - timedelta(days=14)
+        )
+    )
+    db.commit()
+
+    after = learner.get(f"/api/courses/{cid}").json()
+    nxt = after["today"]["next_class"]
+    assert nxt["id"] == first_id  # same teaching order
+    from app.models import User
+    from app.services.practice import user_today
+
+    today = user_today(db.scalars(select(User)).one())
+    assert nxt["scheduled_for"] >= today.isoformat()
+    assert all(c["scheduled_for"] >= today.isoformat() for c in after["today"]["upcoming"])
+    assert after["milestone"]["forecast_date"] >= old_gate
+    entry = db.scalars(select(ChangelogEntry).where(ChangelogEntry.summary.like("Moved %"))).one()
+    assert "weren't done yet" in entry.reason and entry.created_by == "system"
+    ms = db.scalars(select(Milestone)).one()
+    assert ms.version >= 2
+    # Loading again changes nothing more.
+    learner.get(f"/api/courses/{cid}")
+    assert (
+        db.scalar(
+            select(func.count(ChangelogEntry.id)).where(ChangelogEntry.summary.like("Moved %"))
+        )
+        == 1
+    )

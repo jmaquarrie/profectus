@@ -171,6 +171,10 @@ def send_morning_emails(
     force: bool = False,
     sender: Sender = smtp_send,
 ) -> list[Outcome]:
+    from app.services.rescheduling import reschedule_all
+
+    if today is None:
+        reschedule_all(db, settings)  # missed classes move along before we list them
     outcomes: list[Outcome] = []
     users = db.scalars(select(User).where(User.is_active.is_(True))).all()
     for user in users:
