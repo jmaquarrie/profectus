@@ -38,6 +38,7 @@ Content:
 - homework (optional): a short task applying the class to something real, with
   due_in_days.
 
+Name values descriptively in snake_case (e.g. unit_price, hours_worked).
 Use British English. Do not include personal data about the learner.
 """
 

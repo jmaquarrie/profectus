@@ -31,8 +31,9 @@ export function SkillTree() {
             <ul className="tree">
               {ms.topics.map((t) => (
                 <li key={t.id}>
-                  <span className={`dot ${t.status === "mastered" ? "mastered" : t.status === "active" ? "progress" : "locked"}`} />
+                  <span className={`dot ${t.mastery_pct >= 0.85 ? "mastered" : t.mastery_pct > 0 ? "progress" : "locked"}`} />
                   {t.title}
+                  {t.mastery_pct > 0 && <span className="muted small"> · {Math.round(t.mastery_pct * 100)}%</span>}
                 </li>
               ))}
               <li className="gate">

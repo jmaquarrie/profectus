@@ -1,5 +1,4 @@
 import { Link } from "react-router";
-import type { MilestoneView } from "../api";
 import { useAuth } from "../auth";
 import { formatDate, LEVEL_LABEL, useCourses } from "../courses";
 import { Card, Empty, PageHeader } from "../components/Page";
@@ -10,12 +9,11 @@ function greeting(date: Date): string {
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
-function upcoming(ms: MilestoneView, count: number) {
-  return ms.topics
-    .flatMap((t) => t.classes.map((c) => ({ ...c, topic: t.title })))
-    .filter((c) => c.status !== "completed" && c.status !== "skipped")
-    .sort((a, b) => (a.scheduled_for ?? "").localeCompare(b.scheduled_for ?? ""))
-    .slice(0, count);
+function isDue(iso: string | null): boolean {
+  if (!iso) return false;
+  const today = new Date();
+  const local = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  return iso <= local;
 }
 
 export function Today() {
@@ -26,8 +24,7 @@ export function Today() {
   const dateLabel = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   const ms = course?.milestone ?? null;
   const unfinished = courses.filter((c) => c.stage !== "active");
-  const next = ms ? upcoming(ms, 4) : [];
-  const days = (course?.settings.availability as { days_per_week?: number; minutes_per_session?: number } | undefined) ?? {};
+  const today = course?.today ?? null;
 
   return (
     <>
@@ -78,31 +75,89 @@ export function Today() {
           <Empty>Your milestone, mastery and forecast gate date will appear here once a course is planned.</Empty>
         </Card>
       )}
+      {today && (
+        <section className="card wide today-class">
+          {today.next_class ? (
+            <>
+              <div>
+                <div className="eyebrow upper">
+                  {isDue(today.next_class.scheduled_for) ? "Today's class" : `Next class · ${formatDate(today.next_class.scheduled_for, { weekday: "long", day: "numeric", month: "short" })}`}
+                </div>
+                <h2 className="big">{today.next_class.title}</h2>
+                <div className="muted">
+                  Topic {today.next_class.topic_order}: {today.next_class.topic} · class {today.next_class.order}
+                  {today.next_class.prepared ? " · ready" : " · not prepared yet"}
+                </div>
+              </div>
+              <Link className="button" to={`/courses/${course!.id}/classes/${today.next_class.id}`}>
+                {today.next_class.prepared ? "Start class" : "Open class"}
+              </Link>
+            </>
+          ) : (
+            <div>
+              <div className="eyebrow upper">Classes</div>
+              <h2 className="big">Every class in this milestone is done</h2>
+            </div>
+          )}
+        </section>
+      )}
       <div className="grid-2">
         <Card title="Coming up">
-          {next.length ? (
+          {today?.upcoming.length ? (
             <ul className="plan-list">
-              {next.map((c) => (
+              {today.upcoming.slice(today.next_class ? 1 : 0).map((c) => (
                 <li key={c.id}>
                   <span>
-                    <strong>{c.title}</strong>
+                    <Link to={`/courses/${course!.id}/classes/${c.id}`}>
+                      <strong>{c.title}</strong>
+                    </Link>
                     <span className="muted small"> · {c.topic}</span>
                   </span>
-                  <span className="muted small">{formatDate(c.scheduled_for, { weekday: "short", day: "numeric", month: "short" })}</span>
+                  <span className="muted small">
+                    {c.prepared ? "ready · " : ""}
+                    {formatDate(c.scheduled_for, { weekday: "short", day: "numeric", month: "short" })}
+                  </span>
+                </li>
+              ))}
+              {today.homework.map((h) => (
+                <li key={h.id}>
+                  <span>
+                    <span className="badge">homework</span> <Link to="/library">{h.title}</Link>
+                  </span>
+                  <span className="muted small">due {formatDate(h.due_on, { weekday: "short", day: "numeric", month: "short" })}</span>
                 </li>
               ))}
             </ul>
           ) : (
             <Empty>Reviews, today's class and homework will be listed here.</Empty>
           )}
-          {ms && <p className="muted small">Class content is prepared a few days ahead (coming in the next phase).</p>}
         </Card>
-        <Card title="This week's target">
-          {ms && days.days_per_week ? (
+        <Card title="This week">
+          {today ? (
             <ul className="plan-list">
               <li>
-                <span>Sessions ({days.days_per_week} × {days.minutes_per_session} min)</span>
-                <span className="muted">0 / {days.days_per_week}</span>
+                <span>
+                  Sessions ({today.week.sessions_target} × {today.week.minutes_per_session} min)
+                </span>
+                <span className={today.week.sessions_done >= today.week.sessions_target ? "ok-text" : "muted"}>
+                  {today.week.sessions_done} / {today.week.sessions_target}
+                </span>
+              </li>
+              <li>
+                <span>Reviews due</span>
+                {today.reviews_due ? (
+                  <Link className="button small" to={`/courses/${course!.id}/reviews`}>
+                    Review {today.reviews_due}
+                  </Link>
+                ) : (
+                  <span className="muted">none due</span>
+                )}
+              </li>
+              <li>
+                <span>Classes completed</span>
+                <span className="muted">
+                  {today.completed_classes} / {ms?.classes_total ?? 0}
+                </span>
               </li>
             </ul>
           ) : (
@@ -111,16 +166,25 @@ export function Today() {
         </Card>
       </div>
       <div className="grid-3">
-        <Card title="Prepared overnight" subtitle="By your agents · checked by the Auditor">
-          <Empty>Changes made overnight, each with its reason.</Empty>
+        <Card title="Prepared ahead" subtitle="Written by the Author, checked by code, set by the Examiner">
+          {today?.upcoming.length ? (
+            <p>
+              {today.upcoming.filter((c) => c.prepared).length} of your next {today.upcoming.length} classes are ready. The rest are
+              prepared overnight, or when you open them.
+            </p>
+          ) : (
+            <Empty>Classes are prepared a few days ahead.</Empty>
+          )}
         </Card>
         <Card title="For your own time">
-          <Empty>Recommended materials that fit your spare time.</Empty>
+          <p>
+            Your curriculum sources and everything cited in your classes are in the <Link to="/library">Library</Link>.
+          </p>
         </Card>
         <Card title="Journal">
-          <Empty>
-            Prompts will appear here. <Link to="/journal">Open the journal</Link>
-          </Empty>
+          <p>
+            Reflect on the week and look over your mistakes, grouped by misconception. <Link to="/journal">Open the journal</Link>
+          </p>
         </Card>
       </div>
     </>

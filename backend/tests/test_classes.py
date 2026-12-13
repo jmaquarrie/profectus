@@ -58,7 +58,7 @@ def test_prepare_class_author_then_examiner_staged_and_promoted(
     # Numbers computed by code, not the LLM.
     we = content["worked_example"]
     assert we["scenario"] == "You have 120 of one thing and 30 of another."
-    assert [s["display"] for s in we["steps"]] == ["150", "80.0 %"]
+    assert [s["display"] for s in we["steps"]] == ["150", "80.0%"]
     check = content["check"]
     assert len(check) == 4 and all(i["result"] is None for i in check)
     assert all("correct_index" not in i and "answer" not in i for i in check)

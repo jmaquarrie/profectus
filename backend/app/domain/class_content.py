@@ -8,6 +8,7 @@ alone. Answers are marked by code. Every number the learner sees comes from
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Annotated, Any, Literal
 
@@ -237,6 +238,27 @@ def check_check(check_draft: ClassCheck, n_objectives: int) -> ContentCheck:
 # --- rendering (numbers computed here) ------------------------------------------------
 
 
+_NAME_IN_FORMULA = re.compile(r"\b([a-z_][a-z0-9_]*)\b(?!\s*\()")
+
+
+def with_unit(number: str, unit: str | None) -> str:
+    if not unit:
+        return number
+    return f"{number}{unit}" if unit in ("%", "‰") else f"{number} {unit}"
+
+
+def working(formula: str, names: dict[str, float]) -> str:
+    """The formula with each name replaced by its (code-formatted) value."""
+
+    def sub(m: re.Match[str]) -> str:
+        name = m.group(1)
+        return format_number(names[name]) if name in names else name
+
+    text = _NAME_IN_FORMULA.sub(sub, formula)
+    # Multiplication and division signs, as the learner would write them.
+    return text.replace("**", "^").replace("*", "\u00d7").replace("/", "\u00f7")
+
+
 def render_worked_example(we: WorkedExample) -> dict[str, Any]:
     names: dict[str, float] = dict(we.given)
     steps: list[dict[str, Any]] = []
@@ -251,9 +273,9 @@ def render_worked_example(we: WorkedExample) -> dict[str, Any]:
                 names[step.name] = value
             out.update(
                 calc=step.calc,
+                working=working(step.calc, names),
                 result=value,
-                display=format_number(value, step.decimals)
-                + (f" {step.unit}" if step.unit else ""),
+                display=with_unit(format_number(value, step.decimals), step.unit),
             )
         steps.append(out)
     return {
@@ -317,7 +339,7 @@ def reveal(kind: str, spec: dict[str, Any]) -> dict[str, Any]:
     shown = format_number(spec["answer"], spec.get("decimals"))
     return {
         "answer": spec["answer"],
-        "display": shown + (f" {spec['unit']}" if spec.get("unit") else ""),
+        "display": with_unit(shown, spec.get("unit")),
         "explanation": spec["explanation"],
     }
 

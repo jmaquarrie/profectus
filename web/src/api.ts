@@ -104,9 +104,83 @@ export type MilestoneView = {
     id: string;
     title: string;
     status: string;
-    objectives: { statement: string; bloom_level: string }[];
-    classes: { id: string; title: string; status: string; scheduled_for: string | null }[];
+    mastery_pct: number;
+    objectives: { id: string; statement: string; bloom_level: string; mastery_pct: number }[];
+    classes: { id: string; title: string; status: string; prepared: boolean; scheduled_for: string | null }[];
   }[];
+};
+export type ClassSummary = {
+  id: string;
+  title: string;
+  topic: string;
+  topic_order: number;
+  order: number;
+  status: string;
+  prepared: boolean;
+  scheduled_for: string | null;
+};
+export type HomeworkItem = { id: string; title: string; due_on: string | null; status: string };
+export type TodayView = {
+  next_class: ClassSummary | null;
+  upcoming: ClassSummary[];
+  reviews_due: number;
+  homework: HomeworkItem[];
+  week: { sessions_done: number; sessions_target: number; minutes_per_session: number };
+  completed_classes: number;
+};
+export type AnswerResult = {
+  item_id: string;
+  response: unknown;
+  correct: boolean;
+  dont_know: boolean;
+  misconception: string | null;
+  explanation?: string;
+  correct_index?: number;
+  answer?: number;
+  display?: string;
+  back?: string;
+};
+export type QuestionItem = {
+  id: string;
+  kind: "mcq" | "numeric" | "flashcard";
+  prompt: string;
+  options?: string[];
+  unit?: string | null;
+  result: AnswerResult | null;
+};
+export type AnswerSource = "warm_up" | "activity" | "check" | "review";
+export type WorkedStep = { text: string; calc?: string; working?: string; result?: number; display?: string };
+export type ClassContent = {
+  summary: string;
+  sources: { title: string; url: string }[];
+  sections: { heading: string; body: string; sources: number[] }[];
+  worked_example: { title: string; scenario: string; steps: WorkedStep[]; takeaway: string } | null;
+  warm_up: QuestionItem[];
+  activity: { asset_type_key: string; title: string; instructions: string; items: QuestionItem[] };
+  check: QuestionItem[];
+  homework: { title: string; instructions: string; due_in_days: number } | null;
+};
+export type ClassDetail = ClassSummary & { class_count: number; version?: number; content: ClassContent | null };
+export type Mistake = {
+  id: string;
+  misconception: string | null;
+  objective: string;
+  prompt: string;
+  kind: string;
+  options: string[] | null;
+  your_answer: unknown;
+  correct_index?: number;
+  display?: string;
+  back?: string;
+  explanation?: string;
+  created_at: string;
+  resolved_at: string | null;
+};
+export type JournalEntry = { id: string; prompt: string | null; body: string; created_at: string };
+export type LibraryView = {
+  curriculum: { id: string; title: string; url: string | null; kind: string; why_chosen: string | null }[];
+  cited: { title: string; url: string; classes: string[] }[];
+  homework: HomeworkItem[];
 };
 export type CourseDetail = CourseSummary & {
   goal: string | null;
@@ -124,6 +198,7 @@ export type CourseDetail = CourseSummary & {
   } | null;
   plan: PlanView | null;
   milestone: MilestoneView | null;
+  today: TodayView | null;
 };
 
 const post = <T>(path: string, body: unknown = {}) =>
@@ -142,6 +217,21 @@ export const api = {
     post<CourseDetail>(`/api/courses/${id}/diagnostic/answers`, { answers }),
   makePlan: (id: string, feedback?: string) => post<CourseDetail>(`/api/courses/${id}/plan`, { feedback: feedback || null }),
   acceptPlan: (id: string, draftId: string) => post<CourseDetail>(`/api/courses/${id}/plan/accept`, { draft_id: draftId }),
+  classDetail: (courseId: string, classId: string) => request<ClassDetail>(`/api/courses/${courseId}/classes/${classId}`),
+  prepareClass: (courseId: string, classId: string) =>
+    post<ClassDetail>(`/api/courses/${courseId}/classes/${classId}/prepare`),
+  completeClass: (courseId: string, classId: string) =>
+    post<ClassDetail>(`/api/courses/${courseId}/classes/${classId}/complete`),
+  answer: (courseId: string, itemId: string, body: { response: unknown; source: AnswerSource; class_id?: string | null; duration_s?: number }) =>
+    post<AnswerResult>(`/api/courses/${courseId}/items/${itemId}/answer`, body),
+  reviews: (courseId: string) => request<{ items: QuestionItem[]; due: number }>(`/api/courses/${courseId}/reviews`),
+  mistakes: (courseId: string) => request<Mistake[]>(`/api/courses/${courseId}/mistakes`),
+  library: (courseId: string) => request<LibraryView>(`/api/courses/${courseId}/library`),
+  setHomework: (courseId: string, id: string, status: string) =>
+    request<{ id: string; status: string }>(`/api/courses/${courseId}/homework/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
+  journal: (courseId: string) => request<JournalEntry[]>(`/api/courses/${courseId}/journal`),
+  addJournal: (courseId: string, body: { prompt?: string | null; body: string }) =>
+    post<JournalEntry>(`/api/courses/${courseId}/journal`, body),
   login: (email: string, password: string) =>
     request<User>("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
   logout: () => request<void>("/api/auth/logout", { method: "POST" }),

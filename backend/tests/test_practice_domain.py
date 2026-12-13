@@ -180,6 +180,7 @@ def test_worked_example_numbers_come_from_code() -> None:
     out = render_worked_example(we)
     assert out["scenario"] == "Start with 10 and 4."
     assert [s.get("display") for s in out["steps"]] == ["40", "20", None]
+    assert [s.get("working") for s in out["steps"]] == ["10 \u00d7 4", "40 ÷ 2", None]
 
 
 def test_numeric_item_answer_is_computed_and_marked_by_code() -> None:

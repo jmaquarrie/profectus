@@ -21,7 +21,8 @@ Each question is either:
 
 Every question names the objective number it tests. Self-contained wording, no trick
 questions, no "all/none of the above". Multiple-choice options must not depend on
-numbers you calculated. Use British English.
+numbers you calculated. Name values descriptively in snake_case (e.g. unit_price, hours_worked).
+Use British English.
 """
 
 user = """

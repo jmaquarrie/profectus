@@ -39,5 +39,7 @@ export const LEVEL_LABEL: Record<string, string> = {
 
 export function formatDate(iso: string | null | undefined, opts?: Intl.DateTimeFormatOptions): string {
   if (!iso) return "—";
-  return new Date(iso + "T00:00:00").toLocaleDateString("en-GB", opts ?? { day: "numeric", month: "short", year: "numeric" });
+  // Plain dates ("2026-12-09") are local calendar days; full timestamps are parsed as they are.
+  const d = new Date(iso.length === 10 ? `${iso}T00:00:00` : iso);
+  return d.toLocaleDateString("en-GB", opts ?? { day: "numeric", month: "short", year: "numeric" });
 }

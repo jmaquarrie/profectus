@@ -5,12 +5,13 @@ import { AuthProvider, RequireAuth } from "./auth";
 import { Layout } from "./components/Layout";
 import { CoursesProvider } from "./courses";
 import { CourseSetup } from "./routes/CourseSetup";
-import { ClassView } from "./routes/ClassView";
+import { ClassView, NextClass } from "./routes/ClassView";
 import { Journal } from "./routes/Journal";
 import { Kickoff } from "./routes/Kickoff";
 import { Library } from "./routes/Library";
 import { Login } from "./routes/Login";
 import { NotFound } from "./routes/NotFound";
+import { Reviews } from "./routes/Reviews";
 import { SkillTree } from "./routes/SkillTree";
 import { Today } from "./routes/Today";
 import "./styles.css";
@@ -34,8 +35,9 @@ createRoot(document.getElementById("root")!).render(
             <Route path="kickoff" element={<Kickoff />} />
             <Route path="courses/:courseId" element={<Today />} />
             <Route path="courses/:courseId/setup" element={<CourseSetup />} />
-            <Route path="class" element={<ClassView />} />
-            <Route path="class/:classId" element={<ClassView />} />
+            <Route path="class" element={<NextClass />} />
+            <Route path="courses/:courseId/classes/:classId" element={<ClassView />} />
+            <Route path="courses/:courseId/reviews" element={<Reviews />} />
             <Route path="skill-tree" element={<SkillTree />} />
             <Route path="library" element={<Library />} />
             <Route path="journal" element={<Journal />} />
