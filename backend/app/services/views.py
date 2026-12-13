@@ -94,7 +94,12 @@ def milestone_view(db: Session, milestone: Milestone) -> dict[str, Any]:
     objectives = db.scalars(
         select(Objective).where(Objective.topic_id.in_(topic_ids)).order_by(Objective.order)
     ).all()
-    gate = db.scalar(select(GateExam).where(GateExam.milestone_id == milestone.id))
+    gate = db.scalars(
+        select(GateExam)
+        .where(GateExam.milestone_id == milestone.id)
+        .order_by(GateExam.created_at.desc())
+        .limit(1)
+    ).first()
     by_topic: dict[uuid.UUID, dict[str, list[Any]]] = {
         t.id: {"objectives": [], "classes": []} for t in topics
     }

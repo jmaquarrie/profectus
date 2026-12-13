@@ -14,7 +14,7 @@ from app.llm.deps import Llm
 from app.llm.types import LLMError
 from app.models import JournalEntry
 from app.models.enums import HomeworkStatus
-from app.services import class_prep, lessons, practice, tutor
+from app.services import class_prep, gate, lessons, practice, tutor
 from app.services.courses import ai_unavailable, get_owned_course
 
 router = APIRouter(prefix="/courses/{course_id}", tags=["practice"])
@@ -33,6 +33,15 @@ class TutorIn(BaseModel):
     mode: Literal["ask", "teach_back"]
     message: str | None = Field(default=None, max_length=8000)
     new: bool = False
+
+
+class ExamAnswers(BaseModel):
+    answers: dict[str, Any] = Field(default_factory=dict)
+    written: dict[str, str] = Field(default_factory=dict)
+
+
+class CapstoneIn(BaseModel):
+    text: str = Field(min_length=1, max_length=50000)
 
 
 class HomeworkUpdate(BaseModel):
@@ -206,3 +215,63 @@ def talk_to_tutor(
 @router.get("/tutor-notes")
 def tutor_notes(course_id: uuid.UUID, user: CurrentUser, db: DbSession) -> list[dict[str, Any]]:
     return tutor.course_notes(db, user, get_owned_course(db, user, course_id))
+
+
+@router.get("/gate")
+def get_gate(
+    course_id: uuid.UUID, request: Request, user: CurrentUser, db: DbSession
+) -> dict[str, Any]:
+    return gate.gate_view(db, request.app.state.settings, get_owned_course(db, user, course_id))
+
+
+@router.post("/gate/exam")
+def set_gate_exam(
+    course_id: uuid.UUID, request: Request, user: CurrentUser, db: DbSession, llm: Llm
+) -> dict[str, Any]:
+    """The Examiner sets the exam (only once mastery reaches the threshold)."""
+    settings = request.app.state.settings
+    course = get_owned_course(db, user, course_id)
+    try:
+        gate.set_exam(db, llm, settings, course)
+    except LLMError as e:
+        db.rollback()
+        raise ai_unavailable(e) from e
+    return gate.gate_view(db, settings, get_owned_course(db, user, course_id))
+
+
+@router.post("/gate/exam/answers")
+def sit_gate_exam(
+    course_id: uuid.UUID,
+    body: ExamAnswers,
+    request: Request,
+    user: CurrentUser,
+    db: DbSession,
+    llm: Llm,
+) -> dict[str, Any]:
+    settings = request.app.state.settings
+    course = get_owned_course(db, user, course_id)
+    try:
+        gate.submit_exam(db, llm, settings, course, body.answers, body.written)
+    except LLMError as e:
+        db.rollback()
+        raise ai_unavailable(e) from e
+    return gate.gate_view(db, settings, get_owned_course(db, user, course_id))
+
+
+@router.post("/gate/capstone")
+def submit_capstone(
+    course_id: uuid.UUID,
+    body: CapstoneIn,
+    request: Request,
+    user: CurrentUser,
+    db: DbSession,
+    llm: Llm,
+) -> dict[str, Any]:
+    settings = request.app.state.settings
+    course = get_owned_course(db, user, course_id)
+    try:
+        gate.submit_capstone(db, llm, settings, course, body.text)
+    except LLMError as e:
+        db.rollback()
+        raise ai_unavailable(e) from e
+    return gate.gate_view(db, settings, get_owned_course(db, user, course_id))
