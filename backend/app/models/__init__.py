@@ -34,11 +34,13 @@ from app.models.provenance import (
     ResearchLog,
     StagingDraft,
 )
+from app.models.settings import AppSetting
 
 __all__ = [
     "Activity",
     "AgentRun",
     "AgentToken",
+    "AppSetting",
     "Asset",
     "AssetType",
     "Attempt",

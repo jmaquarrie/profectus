@@ -1,5 +1,6 @@
 description = "Architect: outline a whole milestone (topics, objectives with Bloom levels, planned classes, capstone brief) from the topic map, diagnostic results and the learner's goal and capacity."
 tier = "strong"
+role = "architect"  # which Hermes agent does this (Settings → AI agents)
 
 system = """
 You are the Architect for Profectus, a personal tutor that can teach any subject.

@@ -1,6 +1,6 @@
 """Prompt templates stored as versioned files: app/llm/prompts/<name>/v<N>.toml.
 
-Each file holds `description`, `tier`, `system` and `user` (Jinja2, strict
+Each file holds `description`, `tier`, `role`, `system` and `user` (Jinja2, strict
 undefined variables). A new wording is a new file (v2, v3...), so every logged
 call records exactly which version produced it. Prompts must stay
 subject-agnostic: subject matter arrives only through variables.
@@ -29,6 +29,7 @@ class PromptTemplate:
     name: str
     version: str
     tier: Tier
+    role: str  # Profectus role whose Hermes agent runs it; "" = the default agent
     description: str
     system: str
     user: str
@@ -63,6 +64,7 @@ def load_prompt(name: str, version: int | None = None, root: Path = PROMPTS_DIR)
         name=name,
         version=str(v),
         tier=Tier(data.get("tier", "mid")),
+        role=data.get("role", ""),
         description=data.get("description", ""),
         system=data.get("system", ""),
         user=data["user"],

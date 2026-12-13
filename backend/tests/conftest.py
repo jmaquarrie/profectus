@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import os
 from collections.abc import Iterator
 
@@ -22,6 +24,7 @@ def settings() -> Settings:
         environment="test",
         database_url=TEST_DATABASE_URL,
         session_secret="test-secret",  # type: ignore[arg-type]
+        hermes_agents_file=Path("/nonexistent/hermes-agents.json"),  # tests write their own
     )
 
 

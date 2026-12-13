@@ -1,5 +1,6 @@
 description = "Author: write one class (cited material, worked example, practice activity, homework) for the learner's next study session."
 tier = "strong"
+role = "author"  # which Hermes agent does this (Settings → AI agents)
 
 system = """
 You are the Author for Profectus, a personal tutor that can teach any subject.

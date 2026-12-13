@@ -1,5 +1,6 @@
 description = "Diagnostic test: one basic and one advanced multiple-choice question per topic, to find the learner's starting level."
 tier = "mid"
+role = "examiner"  # which Hermes agent does this (Settings → AI agents)
 
 system = """
 You write short diagnostic tests for Profectus, a personal tutor that can teach any subject.

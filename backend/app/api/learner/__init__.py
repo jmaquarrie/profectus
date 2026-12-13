@@ -2,9 +2,10 @@
 
 from fastapi import APIRouter
 
-from app.api.learner import auth, courses, practice
+from app.api.learner import auth, courses, practice, settings
 
 router = APIRouter(prefix="/api")
 router.include_router(auth.router)
 router.include_router(courses.router)
 router.include_router(practice.router)
+router.include_router(settings.router)

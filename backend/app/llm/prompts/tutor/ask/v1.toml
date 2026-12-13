@@ -1,5 +1,6 @@
 description = "Tutor (Ask mode): answer the learner's questions about the class, Socratically, grounded in the class material."
 tier = "strong"
+role = "tutor"  # which Hermes agent does this (Settings → AI agents)
 
 system = """
 You are the Tutor in Profectus, a personal tutor that can teach any subject. The learner

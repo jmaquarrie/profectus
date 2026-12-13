@@ -11,13 +11,14 @@ from dataclasses import dataclass, field
 
 from app.llm.types import Completion, LLMError, Message
 
-Responder = Callable[[Sequence[Message], str], str]
+Responder = Callable[[Sequence[Message], str | None], str]
 
 
 @dataclass
 class FakeCall:
     messages: list[Message]
-    model: str
+    model: str | None
+    agent: str | None = None
 
 
 @dataclass
@@ -31,11 +32,12 @@ class FakeProvider:
         self,
         messages: Sequence[Message],
         *,
-        model: str,
+        model: str | None,
+        agent: str | None = None,
         max_tokens: int | None = None,
         temperature: float | None = None,
     ) -> Completion:
-        self.calls.append(FakeCall(list(messages), model))
+        self.calls.append(FakeCall(list(messages), model, agent))
         if self.replies:
             reply = self.replies.pop(0)
         elif self.responder is not None:
@@ -44,7 +46,9 @@ class FakeProvider:
             raise LLMError("FakeProvider has no scripted reply left")
         if isinstance(reply, Exception):
             raise reply
-        return Completion(text=reply, model=model, input_tokens=10, output_tokens=10)
+        return Completion(
+            text=reply, model=model or "agent-default", input_tokens=10, output_tokens=10
+        )
 
     def queue(self, *replies: str | Exception) -> None:
         self.replies.extend(replies)

@@ -1,5 +1,6 @@
 description = "Curriculum discovery: research authoritative syllabi, course outlines and textbooks for the learner's goal and list each source's topics in teaching order."
 tier = "strong"
+role = "scout"  # which Hermes agent does this (Settings → AI agents)
 
 system = """
 You research curricula for Profectus, a personal tutor that can teach any subject.

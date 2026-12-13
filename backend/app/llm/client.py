@@ -20,6 +20,7 @@ from pydantic import BaseModel, ValidationError
 from sqlalchemy.orm import Session
 
 from app.config import ModelPrice, Settings
+from app.llm.agents import Route, agent_keys
 from app.llm.hermes import HermesProvider
 from app.llm.prompts import PromptTemplate, load_prompt
 from app.llm.provider import LLMProvider
@@ -37,6 +38,7 @@ class CallRecord:
     tier: str
     model: str
     provider: str
+    agent: str
     input_tokens: int | None
     output_tokens: int | None
     cost_usd: Decimal | None
@@ -107,11 +109,17 @@ class LLMClient:
         settings: Settings,
         recorder: CallRecorder | None = None,
         prompt_loader: Callable[[str], PromptTemplate] = load_prompt,
+        routing: Callable[[], dict[str, Route]] | None = None,
     ) -> None:
         self.provider = provider
         self.settings = settings
         self.recorder = recorder or NullRecorder()
         self._load = prompt_loader
+        # Role → Hermes agent, read per call so a change in Settings applies at once.
+        self._routing = routing or (lambda: {})
+
+    def route_for(self, role: str) -> Route:
+        return self._routing().get(role, Route()) if role else Route()
 
     def model_for(self, tier: Tier) -> str:
         return str(getattr(self.settings.model_tiers, tier.value))
@@ -126,12 +134,16 @@ class LLMClient:
         course_id: uuid.UUID | None,
         max_tokens: int | None,
         validate: Callable[[Completion], None] | None = None,
+        role: str | None = None,
     ) -> Completion:
-        model = self.model_for(tier)
+        route = self.route_for(prompt.role if role is None else role)
+        model: str | None = self.model_for(tier) if route.model == "tier" else None
         started = time.perf_counter()
         status, error, completion = "ok", None, None
         try:
-            completion = self.provider.complete(messages, model=model, max_tokens=max_tokens)
+            completion = self.provider.complete(
+                messages, model=model, agent=route.agent, max_tokens=max_tokens
+            )
             if validate is not None:
                 validate(completion)
             return completion
@@ -143,17 +155,19 @@ class LLMClient:
             raise
         finally:
             latency_ms = int((time.perf_counter() - started) * 1000)
+            served = model or (completion.model if completion else f"{route.agent}'s own")
             in_tok = completion.input_tokens if completion else None
             out_tok = completion.output_tokens if completion else None
             rec = CallRecord(
                 prompt_name=prompt.name,
                 prompt_version=prompt.version,
                 tier=tier.value,
-                model=model,
+                model=served,
                 provider=self.provider.name,
+                agent=route.agent,
                 input_tokens=in_tok,
                 output_tokens=out_tok,
-                cost_usd=estimate_cost(self.settings.llm_prices, model, in_tok, out_tok),
+                cost_usd=estimate_cost(self.settings.llm_prices, served, in_tok, out_tok),
                 latency_ms=latency_ms,
                 status=status,
                 error=error,
@@ -163,7 +177,8 @@ class LLMClient:
             log.info(
                 "llm_call",
                 prompt=f"{prompt.name}@v{prompt.version}",
-                model=model,
+                agent=route.agent,
+                model=served,
                 status=status,
                 input_tokens=in_tok,
                 output_tokens=out_tok,
@@ -180,6 +195,7 @@ class LLMClient:
         actor: str = "app",
         course_id: uuid.UUID | None = None,
         max_tokens: int | None = None,
+        role: str | None = None,
     ) -> str:
         prompt = self._load(prompt_name)
         messages = prompt.render(**(variables or {}))
@@ -190,6 +206,7 @@ class LLMClient:
             actor=actor,
             course_id=course_id,
             max_tokens=max_tokens,
+            role=role,
         ).text
 
     def structured[T: BaseModel](
@@ -203,6 +220,7 @@ class LLMClient:
         course_id: uuid.UUID | None = None,
         max_tokens: int | None = None,
         repair_attempts: int = 1,
+        role: str | None = None,
     ) -> T:
         """Request JSON validated against `schema`; on failure, ask once to repair it."""
         prompt = self._load(prompt_name)
@@ -233,6 +251,7 @@ class LLMClient:
                     course_id=course_id,
                     max_tokens=max_tokens,
                     validate=validate,
+                    role=role,
                 )
                 return parsed[-1]
             except StructuredOutputError as e:
@@ -249,11 +268,16 @@ class LLMClient:
         raise AssertionError("unreachable")
 
 
-def build_llm_client(settings: Settings, recorder: CallRecorder | None = None) -> LLMClient:
+def build_llm_client(
+    settings: Settings,
+    recorder: CallRecorder | None = None,
+    routing: Callable[[], dict[str, Route]] | None = None,
+) -> LLMClient:
     provider = HermesProvider(
         base_url=settings.hermes_base_url,
         api_key=settings.hermes_api_key.get_secret_value(),
         upstream_provider=settings.hermes_provider,
         timeout_s=settings.hermes_timeout_s,
+        agent_keys=lambda: agent_keys(settings),
     )
-    return LLMClient(provider, settings, recorder)
+    return LLMClient(provider, settings, recorder, routing=routing)

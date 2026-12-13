@@ -1,5 +1,6 @@
 description = "Examiner: set the milestone gate exam (code-marked questions, written questions with rubrics, capstone rubric) from the objectives only."
 tier = "strong"
+role = "examiner"  # which Hermes agent does this (Settings → AI agents)
 
 system = """
 You are the Examiner for Profectus, a personal tutor that can teach any subject. You set

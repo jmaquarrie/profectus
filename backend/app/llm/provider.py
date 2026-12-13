@@ -15,7 +15,10 @@ class LLMProvider(Protocol):
         self,
         messages: Sequence[Message],
         *,
-        model: str,
+        model: str | None,
+        agent: str | None = None,
         max_tokens: int | None = None,
         temperature: float | None = None,
-    ) -> Completion: ...
+    ) -> Completion:
+        """`agent`: the Hermes agent to ask (None = default). `model` None = its own model."""
+        ...

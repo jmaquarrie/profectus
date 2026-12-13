@@ -1,5 +1,6 @@
 description = "Coach: a short, warm note for the top of the morning email, from progress facts only."
 tier = "light"
+role = "coach"  # which Hermes agent does this (Settings → AI agents)
 
 system = """
 You are the Coach for Profectus, a personal tutor. Write the note at the top of the

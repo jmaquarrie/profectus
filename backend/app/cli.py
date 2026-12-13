@@ -81,28 +81,47 @@ def cmd_revoke_agent_token(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
-def cmd_llm_ping(_: argparse.Namespace) -> int:
+def cmd_llm_ping(args: argparse.Namespace) -> int:
     import secrets
 
+    from app.llm.agents import ROLES, Route
     from app.llm.client import DbCallRecorder, build_llm_client
     from app.llm.schemas import PingReply
     from app.llm.types import LLMError
+    from app.services.agent_settings import routes
 
     settings = get_settings()
     factory = make_session_factory(make_engine(settings.database_url))
-    client = build_llm_client(settings, recorder=DbCallRecorder(factory))
-    nonce = secrets.token_hex(4)
+    with factory() as db:
+        current = routes(db, settings)
+    # Ping the default agent, or with --all every role's agent the way the app calls it.
+    targets = [("default", Route())]
+    if args.all:
+        targets = [(r.key, current[r.key]) for r in ROLES]
     print(f"Calling Hermes at {settings.hermes_base_url} (provider={settings.hermes_provider}) ...")
-    try:
-        reply = client.structured("system/ping", PingReply, variables={"nonce": nonce}, actor="cli")
-    except LLMError as e:
-        print(f"FAILED: {e}", file=sys.stderr)
-        return 1
-    if not (reply.ok and reply.echo == nonce):
-        print(f"FAILED: unexpected reply {reply!r}", file=sys.stderr)
-        return 1
-    print(f"OK: Hermes answered with valid JSON (model tier light = {settings.model_tiers.light}).")
-    return 0
+    failed = 0
+    for label, route in targets:
+        ping_routing: dict[str, Route] = {"ping": route}
+        client = build_llm_client(
+            settings, recorder=DbCallRecorder(factory), routing=ping_routing.copy
+        )
+        nonce = secrets.token_hex(4)
+        model = "its own model" if route.model == "agent" else "light tier"
+        where = f"{label:<10} → agent {route.agent} ({model})"
+        try:
+            reply = client.structured(
+                "system/ping", PingReply, variables={"nonce": nonce}, actor="cli", role="ping"
+            )
+        except LLMError as e:
+            print(f"FAILED {where}: {e}", file=sys.stderr)
+            failed += 1
+            continue
+        if not (reply.ok and reply.echo == nonce):
+            print(f"FAILED {where}: unexpected reply {reply!r}", file=sys.stderr)
+            failed += 1
+            continue
+        print(f"OK     {where}: valid JSON")
+    return 1 if failed else 0
 
 
 def _llm_and_session() -> tuple[LLMClient, Session]:
@@ -110,7 +129,14 @@ def _llm_and_session() -> tuple[LLMClient, Session]:
 
     settings = get_settings()
     factory = make_session_factory(make_engine(settings.database_url))
-    return build_llm_client(settings, recorder=DbCallRecorder(factory)), factory()
+    from app.services.agent_settings import routing_reader
+
+    return (
+        build_llm_client(
+            settings, recorder=DbCallRecorder(factory), routing=routing_reader(factory, settings)
+        ),
+        factory(),
+    )
 
 
 def cmd_prepare_classes(args: argparse.Namespace) -> int:
@@ -170,9 +196,9 @@ def build_parser() -> argparse.ArgumentParser:
     r = sub.add_parser("revoke-agent-token")
     r.add_argument("token_id")
     r.set_defaults(func=cmd_revoke_agent_token)
-    sub.add_parser("llm-ping", help="Check the app → Hermes → Claude route").set_defaults(
-        func=cmd_llm_ping
-    )
+    lp = sub.add_parser("llm-ping", help="Check the app → Hermes → Claude route")
+    lp.add_argument("--all", action="store_true", help="Ping every role's Hermes agent")
+    lp.set_defaults(func=cmd_llm_ping)
     pc = sub.add_parser("prepare-classes", help="Prepare the next classes of every active course")
     pc.add_argument("--window", type=int, help="How many upcoming classes to keep ready")
     pc.set_defaults(func=cmd_prepare_classes)
